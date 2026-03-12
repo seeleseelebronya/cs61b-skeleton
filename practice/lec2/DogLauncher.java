@@ -5,5 +5,6 @@ public class DogLauncher {
         dogs[1] = new Dog(15);
         dogs[2] = new Dog(150);
         Dog.maxDog(dogs[1], dogs[2]).makeNoise();
+        dogs[0].maxDogInstance(dogs[1]).makeNoise();
     }
 }

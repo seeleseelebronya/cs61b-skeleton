@@ -1,5 +1,6 @@
 public class Dog {
     public int weightInPonds;
+    public static String binomen = "Canis familiaris";
 
     public Dog(int w) {
         weightInPonds = w;
@@ -20,5 +21,12 @@ public class Dog {
             return dog2;
         }
         return dog1;
+    }
+
+    public Dog maxDogInstance(Dog dog2) {
+        if (this.weightInPonds < dog2.weightInPonds) {
+            return dog2;
+        }
+        return this;
     }
 }
