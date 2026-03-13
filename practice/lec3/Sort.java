@@ -1,6 +1,10 @@
 /** Selection sort String[] */
 public class Sort {
-    public static void sort(String[] input, int startIndex) {
+    public static void sort(String[] input) {
+        sort(input, 0);
+    }
+
+    private static void sort(String[] input, int startIndex) {
         // Basic case
         if (startIndex >= input.length) {
             return;

@@ -16,7 +16,7 @@ public class TestSort {
         String[] input = {"I", "have", "an", "egg"};
         String[] expected = {"an", "egg", "have", "I"};
 
-        Sort.sort(input, 0);
+        Sort.sort(input);
         assertArrayEquals(expected, input);
     }
 
