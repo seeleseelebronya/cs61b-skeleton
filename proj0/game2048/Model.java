@@ -9,7 +9,7 @@ import java.util.Observable;
  */
 public class Model extends Observable {
     /** Current contents of the board. */
-    private Board board;
+    private final Board board;
     /** Current score. */
     private int score;
     /** Maximum score so far.  Updated when game ends. */
@@ -110,15 +110,72 @@ public class Model extends Observable {
         boolean changed;
         changed = false;
 
-        // TODO: Modify this.board (and perhaps this.score) to account
-        // for the tilt to the Side SIDE. If the board changed, set the
-        // changed local variable to true.
+        board.setViewingPerspective(side);
+        for (int i = 0; i < this.size(); i += 1) {
+            if (moveColumnUp(i)) {
+                changed = true;
+            }
+        }
+        board.setViewingPerspective(Side.NORTH);
 
         checkGameOver();
         if (changed) {
             setChanged();
         }
         return changed;
+    }
+
+    /** Move the column in board recursively
+     *  Return true if the column is changed, else false.
+     */
+    private boolean moveColumnUp(int col) {
+        boolean changed = false;
+        for (int i = this.size() - 1; i > 0; i -= 1) {
+            Tile thisTile = board.tile(col, i);
+
+            Tile t = findTileNotEmpty(col, i);
+            if (t == null) {
+                return changed;
+            }
+
+            if (thisTile == null) {
+                board.move(col, i, t);
+                tryToMerge(col, i);
+                changed = true;
+            }
+            else if (thisTile.value() == t.value()) {
+                board.move(col, i, t);
+                score += 2 * thisTile.value();
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    /** Find a no empty tile from this row to 0.
+     *  Return founded tile if found, else null.
+     */
+    private Tile findTileNotEmpty(int col, int row) {
+        for (int j = row - 1; j >= 0; j -= 1) {
+            if (board.tile(col, j) != null) {
+                return board.tile(col, j);
+            }
+        }
+        return null;
+    }
+
+    /** Try to merge this moved tile with another one.
+     */
+    private void tryToMerge(int col, int row) {
+        Tile t = findTileNotEmpty(col, row);
+        if (t == null) {
+            return;
+        }
+
+        if (t.value() == board.tile(col, row).value()) {
+            board.move(col, row, t);
+            score += 2 * t.value();
+        }
     }
 
     /** Checks if the game is over and sets the gameOver variable
@@ -180,10 +237,8 @@ public class Model extends Observable {
     private static boolean twoAdjacentSameValue(Board b) {
         for (int i = 0; i < b.size(); i += 1) {
             for (int j = 0; j < b.size() - 1; j += 1) {
-                if (b.tile(j, i).value() == b.tile(j + 1, i).value()) {
-                    return true;
-                }
-                if (b.tile(i, j).value() == b.tile(i, j + 1).value()) {
+                if (b.tile(j, i).value() == b.tile(j + 1, i).value() ||
+                    b.tile(i, j).value() == b.tile(i, j + 1).value()) {
                     return true;
                 }
             }
