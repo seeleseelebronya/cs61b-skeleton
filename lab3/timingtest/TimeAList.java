@@ -22,7 +22,7 @@ public class TimeAList {
     }
 
     public static void timeAListConstruction() {
-        int[] Ns = {1000, 2000, 4000, 8000, 16000, 32000, 64000, 128000, 10000000};
+        int[] Ns = {1000, 2000, 4000, 8000, 16000, 32000, 64000, 128000};
         testData data = new testData(Ns);
 
         for (int i = 0, length = Ns.length; i < length; i += 1) {
