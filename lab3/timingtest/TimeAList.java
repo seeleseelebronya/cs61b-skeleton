@@ -23,7 +23,7 @@ public class TimeAList {
 
     public static void timeAListConstruction() {
         int[] Ns = {1000, 2000, 4000, 8000, 16000, 32000, 64000, 128000, 10000000};
-        testDataOfALists data = new testDataOfALists(Ns);
+        testData data = new testData(Ns);
 
         for (int i = 0, length = Ns.length; i < length; i += 1) {
             int N = Ns[i];
@@ -35,13 +35,13 @@ public class TimeAList {
     }
 
     /** A data structure to store test data */
-    public static class testDataOfALists {
+    public static class testData{
         public AList<Integer> Ns;
         public AList<Double> times;
         public AList<Integer> opCounts;
 
         /** Transform Ns from int[] to AList<Integer> */
-        public testDataOfALists(int[] Ns) {
+        public testData(int[] Ns) {
             this.Ns = new AList<>();
             for (int i = 0, length = Ns.length; i < length; i += 1) {
                 this.Ns.addLast(Ns[i]);
