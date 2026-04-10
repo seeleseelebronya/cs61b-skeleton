@@ -114,6 +114,10 @@ public class ArrayDeque<T> {
      * If no such item exists, return `null`.
      */
     public T removeFirst() {
+        if (_size < _items.length / 4) {
+            resize(_items.length / 2);
+        }
+
         _nextFront = move(_nextFront, Side.RIGHT);
         T item = _items[_nextFront];
         _items[_nextFront]= null;
@@ -127,6 +131,10 @@ public class ArrayDeque<T> {
      * If no such item exists, return `null`.
      */
     public T removeLast() {
+        if (_size < _items.length / 4) {
+            resize(_items.length / 2);
+        }
+
         _nextBack = move(_nextBack, Side.LEFT);
         T item = _items[_nextBack];
         _items[_nextBack] = null;
