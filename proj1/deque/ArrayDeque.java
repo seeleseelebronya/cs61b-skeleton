@@ -134,7 +134,7 @@ public class ArrayDeque<T> {
     }
 
     /**
-     * Gets the item at the given index, where 0 is the front, 1 is the next item,
+     * Gets the item at the given index, where 0 is the front, 1 is the _next item,
      * and so force.
      * @param i the given index.
      * @return
