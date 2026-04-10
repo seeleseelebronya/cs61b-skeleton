@@ -16,6 +16,7 @@ public class LinkedListDeque<T> {
         }
     }
 
+    /** Creates an empty linked list deque */
     public LinkedListDeque() {
         sentinel = new Node(null);
         size = 0;
@@ -112,5 +113,18 @@ public class LinkedListDeque<T> {
            p = p.next;
        }
        return p.item;
+    }
+
+    /** Same as `get`, but uses recursion */
+    public T getRecursive(int index) {
+        return getNode(index).item;
+    }
+
+    /** Get the ith Node of the deque */
+    private Node getNode(int index) {
+        if (index == 0) {
+            return sentinel.next;
+        }
+        return getNode(index - 1).next;
     }
 }
