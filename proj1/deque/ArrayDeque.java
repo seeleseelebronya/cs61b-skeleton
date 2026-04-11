@@ -60,18 +60,29 @@ public class ArrayDeque<T> {
     }
 
     /**
+     * Add an item of type `T` at the given index.
+     * Assume the given index is not out of index.
+     * If the array is fulled, the AList will be resized.
+     * After the item is added, the `_size` will plus 1.
+     * @param index the given index.
+     */
+    private void add(T item, int index) {
+        if (_size >= _items.length) {
+            resize(_size * 2);
+        }
+
+        _items[index] = item;
+        _size += 1;
+    }
+
+    /**
      * Adds an item of type `T` to the front of the deque.
      * Assume that the item is not `null`.
      * @param item the item you want to add.
      */
     public void addFirst(T item) {
-        if (_size >= _items.length) {
-            resize(_size * 2);
-        }
-
-        _items[_nextFront] = item;
+        add(item, _nextFront);
         _nextFront = move(_nextFront, Side.LEFT);
-        _size += 1;
     }
 
     /**
@@ -80,13 +91,8 @@ public class ArrayDeque<T> {
      * @param item the item you want to add.
      */
     public void addLast(T item) {
-        if (_size >= _items.length) {
-            resize(_size * 2);
-        }
-
-        _items[_nextBack] = item;
+        add(item, _nextBack);
         _nextBack = move(_nextBack, Side.RIGHT);
-        _size += 1;
     }
 
     /** @return Returns `true` if deque is empty, `false` otherwise */
@@ -108,20 +114,37 @@ public class ArrayDeque<T> {
     }
 
     /**
+     * Removes and returns the item at the given index.
+     * If the count of used boxes over the count of all boxes, the array will be shrunk.
+     * @param index the given index.
+     * @return Returns the item at the given index.
+     * If no such item exists, return `null`.
+     */
+    private T remove(int index) {
+        if (index < 0 || index >= _size) {
+            return null;
+        }
+
+        if (_size < _items.length / 4) {
+            resize(_items.length / 2);
+        }
+
+        T item = _items[index];
+        _items[index] = null;
+        _size -= 1;
+        return item;
+    }
+
+    /**
      * Removes and returns the item that at the front of the deque.
+     * If the item is removed success, `_size` will be subtracted by 1.
      * @return
      * Returns the item at the front of the deque.
      * If no such item exists, return `null`.
      */
     public T removeFirst() {
-        if (_size < _items.length / 4) {
-            resize(_items.length / 2);
-        }
-
         _nextFront = move(_nextFront, Side.RIGHT);
-        T item = _items[_nextFront];
-        _items[_nextFront]= null;
-        return item;
+        return remove(_nextFront);
     }
 
     /**
@@ -131,14 +154,8 @@ public class ArrayDeque<T> {
      * If no such item exists, return `null`.
      */
     public T removeLast() {
-        if (_size < _items.length / 4) {
-            resize(_items.length / 2);
-        }
-
         _nextBack = move(_nextBack, Side.LEFT);
-        T item = _items[_nextBack];
-        _items[_nextBack] = null;
-        return item;
+        return remove(_nextBack);
     }
 
     /**
