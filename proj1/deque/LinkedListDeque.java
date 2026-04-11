@@ -23,18 +23,30 @@ public class LinkedListDeque<T> {
     }
 
     /**
+     * Adds an Item of type `T` after the given Node.
+     * After the new Node is added, `_size` will plus 1.
+     * @param item the item you want to add.
+     * @param prev the Node before the new Node.
+     */
+    private void add(T item, Node prev) {
+        Node next = prev._next;
+
+        Node newNode = new Node(item);
+        newNode._prev = prev;
+        newNode._next = next;
+
+        prev._next = newNode;
+        next._prev = newNode;
+        _size += 1;
+    }
+
+    /**
      * Adds an Item of type `T` to the front of the deque.
      * Assume that the item is not null.
      * @param item the item you want to add.
      */
     public void addFirst(T item) {
-        Node newNode = new Node(item);
-        newNode._prev = _sentinel;
-        newNode._next = _sentinel._next;
-
-        _sentinel._next._prev = newNode;
-        _sentinel._next = newNode;
-        _size += 1;
+        add(item, _sentinel);
     }
 
     /**
@@ -43,13 +55,7 @@ public class LinkedListDeque<T> {
      * @param item the item you want to add.
      */
     public void addLast(T item) {
-        Node newNode = new Node(item);
-        newNode._prev = _sentinel._prev;
-        newNode._next = _sentinel;
-
-        _sentinel._prev._next = newNode;
-        _sentinel._prev = newNode;
-        _size += 1;
+        add(item, _sentinel._prev);
     }
 
     /**
@@ -76,11 +82,21 @@ public class LinkedListDeque<T> {
 
     /**
      * Remove the Node from the deque.
+     * If the Node is removed success, `_size` will be subtracted by 1.
      * @param node The node you want to remove.
+     * @return Returns the item in the removed node.
+     * If no node exist, returns `null`.
      */
-    private void remove(Node node) {
+    private T remove(Node node) {
+        if (_size == 0) {
+            return null;
+        }
+
+        T item = node._item;
         node._next._prev = node._prev;
         node._prev._next = node._next;
+        _size -= 1;
+        return item;
     }
 
     /**
@@ -90,10 +106,7 @@ public class LinkedListDeque<T> {
      */
     public T removeFirst() {
         Node first = _sentinel._next;
-        T item = first._item;
-
-        this.remove(first);
-        return item;
+        return remove(first);
     }
 
     /**
@@ -103,10 +116,7 @@ public class LinkedListDeque<T> {
      */
     public T removeLast() {
         Node last = _sentinel._prev;
-        T item = last._item;
-
-        this.remove(last);
-        return item;
+        return remove(last);
     }
 
     /**
