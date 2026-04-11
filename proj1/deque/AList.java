@@ -39,9 +39,9 @@ public class AList<Item> {
      * Use arraycopy.
      */
     public void addFirst(Item x) {
-        //if (size == items.length) {
-        //    resize(size * 2);
-        //}
+        if (size == items.length) {
+            resize(size * 2);
+        }
 
         Item[] newList = (Item[]) new Object[items.length];
         System.arraycopy(items, 0, newList, 1, size);
@@ -52,9 +52,9 @@ public class AList<Item> {
 
     /** Inserts X into the back of the list. */
     public void addLast(Item x) {
-        //if (size == items.length) {
-        //    resize(size * 2);
-        //}
+        if (size == items.length) {
+            resize(size * 2);
+        }
         items[size] = x;
         size = size + 1;
     }
@@ -83,9 +83,9 @@ public class AList<Item> {
      * returns deleted item.
      */
     public Item removeFirst() {
-        //if ((size < items.length / 4) && (size > 4)) {
-        //    resize(items.length / 4);
-        //}
+        if ((size < items.length / 4) && (size > 4)) {
+            resize(items.length / 4);
+        }
         Item x = getFirst();
 
         Item[] newList = (Item[]) new Object[items.length];
@@ -98,9 +98,9 @@ public class AList<Item> {
     /** Deletes item from back of the list and
       * returns deleted item. */
     public Item removeLast() {
-        //if ((size < items.length / 4) && (size > 4)) {
-        //    resize(items.length / 4);
-        //}
+        if ((size < items.length / 4) && (size > 4)) {
+            resize(items.length / 4);
+        }
         Item x = getLast();
         items[size - 1] = null;
         size = size - 1;
