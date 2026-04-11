@@ -1,6 +1,7 @@
 package deque;
 
 /** Array based list.
+ *  Edited by seeleseelebronya, add addFirst and removeFirst method with arraycopy.
  *  @author Josh Hug
  */
 
