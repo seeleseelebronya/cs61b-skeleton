@@ -8,7 +8,7 @@ public class TestArrayDeque {
   // YOUR TESTS HERE
     @Test
     public void testThreeAddThreeMove() {
-        AListNoResizing<Integer> noResizingList = new AListNoResizing<>();
+        AList<Integer> noResizingList = new AList<>();
         ArrayDeque<Integer> buggyList = new ArrayDeque<>();
         for (int i = 4; i <= 6; i += 1) {
             noResizingList.addLast(i);
@@ -23,7 +23,7 @@ public class TestArrayDeque {
 
     @Test
     public void randomizedTest() {
-        AListNoResizing<Integer> L = new AListNoResizing<>();
+        AList<Integer> L = new AList<>();
         ArrayDeque<Integer> buggyL = new ArrayDeque<>();
 
         int N = 10000;
