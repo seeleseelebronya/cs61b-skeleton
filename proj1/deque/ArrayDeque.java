@@ -115,7 +115,8 @@ public class ArrayDeque<T> {
 
     /**
      * Removes and returns the item at the given index.
-     * If the count of used boxes over the count of all boxes, the array will be shrunk.
+     * If the count of used boxes over the count of all boxes less than 0.25,
+     * the array will be shrunk.
      * @param index the given index.
      * @return Returns the item at the given index.
      * If no such item exists, return `null`.
@@ -125,9 +126,9 @@ public class ArrayDeque<T> {
             return null;
         }
 
-        if (_size < _items.length / 4) {
-            resize(_items.length / 2);
-        }
+        //if (_size < _items.length / 4) {
+        //    resize(_items.length / 2);
+        //}
 
         T item = _items[index];
         _items[index] = null;
