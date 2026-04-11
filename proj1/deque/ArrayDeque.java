@@ -150,6 +150,10 @@ public class ArrayDeque<T> {
      * If no such item exists, returns `null`.
      */
     public T get(int i) {
+        if (i < 0 || i >= _size) {
+            return null;
+        }
+
         int index = (_nextFront + 1 + i + _items.length) % _items.length;
         return _items[index];
     }
