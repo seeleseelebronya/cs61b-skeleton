@@ -59,9 +59,6 @@ public class TestArrayDeque {
                 int actual = buggyL.removeLast();
                 assertEquals("buggyList removeLast incorrect", expect, actual);
             }
-            if (buggyL.nextBackError()) {
-                System.out.println("Error here!");
-            }
         }
     }
 

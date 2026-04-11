@@ -63,67 +63,41 @@ public class ArrayDeque<T> {
     /**
      * Add an item of type `T` at the given index.
      * Assume the given index is not out of index.
-     * If the array is fulled, the AList will be resized.
      * After the item is added, the `_size` will plus 1.
      * @param index the given index.
      */
     private void add(T item, int index) {
         _items[index] = item;
         _size += 1;
-
-        // Test code
-        if (_nextBack + 1 != _size) {
-            System.out.println("Error here!");
-        }
-
-        // BUG IS HERE! RESIZE BEFORE MOVING `_nextBack`
-        //if (_size >= _items.length) {
-        //    resize(_size * 2);
-        //}
-
-        // Test code
-        if (_nextBack + 1 != _size) {
-            System.out.println("Error here!");
-        }
     }
 
     /**
      * Adds an item of type `T` to the front of the deque.
      * Assume that the item is not `null`.
+     * If the array is fulled, the array will be resized.
      * @param item the item you want to add.
      */
     public void addFirst(T item) {
         add(item, _nextFront);
         _nextFront = move(_nextFront, Side.LEFT);
+
+        if (_size >= _items.length) {
+            resize(_size * 2);
+        }
     }
 
     /**
      * Adds an item of type `T` to the back of the deque
      * Assume that the item is not `null`.
+     * If the array is fulled, the array will be resized.
      * @param item the item you want to add.
      */
     public void addLast(T item) {
-        // Test code
-        if (_nextBack != _size) {
-            System.out.println("Error here!");
-        }
-
         add(item, _nextBack);
-
-        // Test code
-        if (_nextBack + 1 != _size) {
-            System.out.println("Error here!");
-        }
-
         _nextBack = move(_nextBack, Side.RIGHT);
 
         if (_size >= _items.length) {
             resize(_size * 2);
-        }
-
-        // Test code
-        if (_nextBack > _size) {
-            System.out.println("Error here!");
         }
     }
 
@@ -211,10 +185,5 @@ public class ArrayDeque<T> {
 
         int index = (_nextFront + 1 + i + _items.length) % _items.length;
         return _items[index];
-    }
-
-    /** Temporary test */
-    public boolean nextBackError() {
-        return _nextBack > _size;
     }
 }
