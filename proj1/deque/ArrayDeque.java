@@ -55,6 +55,7 @@ public class ArrayDeque<T> {
                 break;
             case RIGHT:
                 pointer = (pointer + 1) % _items.length;
+                break;
         }
         return pointer;
     }
@@ -67,12 +68,12 @@ public class ArrayDeque<T> {
      * @param index the given index.
      */
     private void add(T item, int index) {
-        if (_size >= _items.length) {
-            resize(_size * 2);
-        }
-
         _items[index] = item;
         _size += 1;
+
+        //if (_size >= _items.length) {
+        //    resize(_size * 2);
+        //}
     }
 
     /**
@@ -115,6 +116,7 @@ public class ArrayDeque<T> {
 
     /**
      * Removes and returns the item at the given index.
+     * Assume that the given index is not out of index.
      * If the count of used boxes over the count of all boxes less than 0.25,
      * the array will be shrunk.
      * @param index the given index.
@@ -122,17 +124,13 @@ public class ArrayDeque<T> {
      * If no such item exists, return `null`.
      */
     private T remove(int index) {
-        if (index < 0 || index >= _size) {
-            return null;
-        }
-
-        //if (_size < _items.length / 4) {
-        //    resize(_items.length / 2);
-        //}
-
         T item = _items[index];
         _items[index] = null;
         _size -= 1;
+
+        //if (_size < _items.length / 4 && _size > 4) {
+        //    resize(_items.length / 4);
+        //}
         return item;
     }
 
