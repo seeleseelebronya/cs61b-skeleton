@@ -71,9 +71,9 @@ public class ArrayDeque<T> {
         _items[index] = item;
         _size += 1;
 
-        //if (_size >= _items.length) {
-        //    resize(_size * 2);
-        //}
+        if (_size >= _items.length) {
+            resize(_size * 2);
+        }
     }
 
     /**
@@ -128,9 +128,9 @@ public class ArrayDeque<T> {
         _items[index] = null;
         _size -= 1;
 
-        //if (_size < _items.length / 4 && _size > 4) {
-        //    resize(_items.length / 4);
-        //}
+        if (_size < _items.length / 4 && _size > 4) {
+            resize(_items.length / 4);
+        }
         return item;
     }
 
