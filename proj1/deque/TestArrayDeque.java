@@ -5,7 +5,7 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class TestArrayDeque {
-  // YOUR TESTS HERE
+    /** Basic test to test add/remove last */
     @Test
     public void testThreeAddThreeMove() {
         AList<Integer> noResizingList = new AList<>();
@@ -21,6 +21,7 @@ public class TestArrayDeque {
         }
     }
 
+    /** Basic randomized test to test add/remove last */
     @Test
     public void randomizedTest() {
         AList<Integer> L = new AList<>();
@@ -62,6 +63,7 @@ public class TestArrayDeque {
         }
     }
 
+    /** Advanced test to test add/remove first/last */
     @Test
     public void testDeque() {
         AList<Integer> D = new AList<>();
@@ -83,6 +85,7 @@ public class TestArrayDeque {
         assertEquals("last not equal", D.get(D.size() - 1), BuggyD.get(BuggyD.size() - 1));
     }
 
+    /** Advanced randomized test to test add/remove first/last */
     @Test
     public void testDequeRandom() {
         AList<Integer> D = new AList<>();
@@ -136,5 +139,18 @@ public class TestArrayDeque {
                 assertEquals("first item not equal", expect, actual);
             }
         }
+    }
+
+    /** Test if size will be negative */
+    @Test
+    public void testNegative() {
+        ArrayDeque<Integer> D = new ArrayDeque<>();
+        for (int i = 0; i < 2; i++) {
+            D.removeLast();
+            D.removeFirst();
+        }
+        int expect = 0;
+        int actual = D.size();
+        assertEquals("Bad size returned when removing from empty deque.", expect, actual);
     }
 }
