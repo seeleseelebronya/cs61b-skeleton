@@ -59,6 +59,9 @@ public class TestArrayDeque {
                 int actual = buggyL.removeLast();
                 assertEquals("buggyList removeLast incorrect", expect, actual);
             }
+            if (buggyL.nextBackError()) {
+                System.out.println("Error here!");
+            }
         }
     }
 
@@ -136,5 +139,18 @@ public class TestArrayDeque {
                 assertEquals("first item not equal", expect, actual);
             }
         }
+    }
+
+    /** Test if size can be negative. */
+    @Test
+    public void testNegative() {
+        ArrayDeque<Integer> D = new ArrayDeque<>();
+        for (int i = 0; i < 2; i += 1) {
+            D.removeLast();
+            D.removeFirst();
+        }
+        int expect = 0;
+        int actual = D.size();
+        assertEquals("Bad size of array deque.", expect, actual);
     }
 }

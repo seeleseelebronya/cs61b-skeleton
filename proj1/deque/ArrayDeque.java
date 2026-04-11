@@ -71,8 +71,19 @@ public class ArrayDeque<T> {
         _items[index] = item;
         _size += 1;
 
-        if (_size >= _items.length) {
-            resize(_size * 2);
+        // Test code
+        if (_nextBack + 1 != _size) {
+            System.out.println("Error here!");
+        }
+
+        // BUG IS HERE! RESIZE BEFORE MOVING `_nextBack`
+        //if (_size >= _items.length) {
+        //    resize(_size * 2);
+        //}
+
+        // Test code
+        if (_nextBack + 1 != _size) {
+            System.out.println("Error here!");
         }
     }
 
@@ -92,8 +103,28 @@ public class ArrayDeque<T> {
      * @param item the item you want to add.
      */
     public void addLast(T item) {
+        // Test code
+        if (_nextBack != _size) {
+            System.out.println("Error here!");
+        }
+
         add(item, _nextBack);
+
+        // Test code
+        if (_nextBack + 1 != _size) {
+            System.out.println("Error here!");
+        }
+
         _nextBack = move(_nextBack, Side.RIGHT);
+
+        if (_size >= _items.length) {
+            resize(_size * 2);
+        }
+
+        // Test code
+        if (_nextBack > _size) {
+            System.out.println("Error here!");
+        }
     }
 
     /** @return Returns `true` if deque is empty, `false` otherwise */
@@ -109,7 +140,7 @@ public class ArrayDeque<T> {
     /** Prints the items in the deque from first to last, separated by a space. */
     public void printDeque() {
         for (int i = 0; i < _size; i += 1) {
-            System.out.print(_items[i] + " ");
+            System.out.print(get(i) + " ");
         }
         System.out.println("\b");
     }
@@ -129,7 +160,7 @@ public class ArrayDeque<T> {
         _size -= 1;
 
         if (_size < _items.length / 4 && _size > 4) {
-            resize(_items.length / 4);
+            resize(_items.length / 2);
         }
         return item;
     }
@@ -142,6 +173,10 @@ public class ArrayDeque<T> {
      * If no such item exists, return `null`.
      */
     public T removeFirst() {
+        if (_size == 0) {
+            return null;
+        }
+
         _nextFront = move(_nextFront, Side.RIGHT);
         return remove(_nextFront);
     }
@@ -153,6 +188,10 @@ public class ArrayDeque<T> {
      * If no such item exists, return `null`.
      */
     public T removeLast() {
+        if (_size == 0) {
+            return null;
+        }
+
         _nextBack = move(_nextBack, Side.LEFT);
         return remove(_nextBack);
     }
@@ -172,5 +211,10 @@ public class ArrayDeque<T> {
 
         int index = (_nextFront + 1 + i + _items.length) % _items.length;
         return _items[index];
+    }
+
+    /** Temporary test */
+    public boolean nextBackError() {
+        return _nextBack > _size;
     }
 }
