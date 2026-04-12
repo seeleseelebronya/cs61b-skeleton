@@ -78,12 +78,12 @@ public class ArrayDeque<T> {
      * @param item the item you want to add.
      */
     public void addFirst(T item) {
-        add(item, _nextFront);
-        _nextFront = move(_nextFront, Side.LEFT);
-
         if (_size >= _items.length) {
             resize(_size * 2);
         }
+
+        add(item, _nextFront);
+        _nextFront = move(_nextFront, Side.LEFT);
     }
 
     /**
@@ -93,12 +93,12 @@ public class ArrayDeque<T> {
      * @param item the item you want to add.
      */
     public void addLast(T item) {
-        add(item, _nextBack);
-        _nextBack = move(_nextBack, Side.RIGHT);
-
         if (_size >= _items.length) {
             resize(_size * 2);
         }
+
+        add(item, _nextBack);
+        _nextBack = move(_nextBack, Side.RIGHT);
     }
 
     /** @return Returns `true` if deque is empty, `false` otherwise */
@@ -122,8 +122,6 @@ public class ArrayDeque<T> {
     /**
      * Removes and returns the item at the given index.
      * Assume that the given index is not out of index.
-     * If the count of used boxes over the count of all boxes less than 0.25,
-     * the array will be shrunk.
      * @param index the given index.
      * @return Returns the item at the given index.
      * If no such item exists, return `null`.
@@ -132,16 +130,14 @@ public class ArrayDeque<T> {
         T item = _items[index];
         _items[index] = null;
         _size -= 1;
-
-        if (_size < _items.length / 4 && _size > 4) {
-            resize(_items.length / 2);
-        }
         return item;
     }
 
     /**
      * Removes and returns the item that at the front of the deque.
      * If the item is removed success, `_size` will be subtracted by 1.
+     * If the count of used boxes over the count of all boxes less than 0.25,
+     * the array will be shrunk.
      * @return
      * Returns the item at the front of the deque.
      * If no such item exists, return `null`.
@@ -151,12 +147,19 @@ public class ArrayDeque<T> {
             return null;
         }
 
+        if (_size < _items.length / 4 && _size > 4) {
+            resize(_items.length / 2);
+        }
+
         _nextFront = move(_nextFront, Side.RIGHT);
         return remove(_nextFront);
     }
 
     /**
      * Removes and returns the item that at the back of the deque.
+     * If the item is removed success, `_size` will be subtracted by 1.
+     * If the count of used boxes over the count of all boxes less than 0.25,
+     * the array will be shrunk.
      * @return
      * Returns the item at the back of the deque.
      * If no such item exists, return `null`.
@@ -164,6 +167,10 @@ public class ArrayDeque<T> {
     public T removeLast() {
         if (_size == 0) {
             return null;
+        }
+
+        if (_size < _items.length / 4 && _size > 4) {
+            resize(_items.length / 2);
         }
 
         _nextBack = move(_nextBack, Side.LEFT);
