@@ -1,5 +1,7 @@
 package deque;
 
+import java.util.Iterator;
+
 public class ArrayDeque<T> {
     private static final int INIT_MAX_SIZE = 100;
 
@@ -192,5 +194,39 @@ public class ArrayDeque<T> {
 
         int index = (_nextFront + 1 + i + _items.length) % _items.length;
         return _items[index];
+    }
+
+    /**
+     * @return Returns the `Iterator` of the ArrayDeque.
+     */
+    public Iterator<T> iterator() {
+        return new ArrayDequeIterator();
+    }
+
+    private class ArrayDequeIterator implements Iterator<T> {
+        private int _wizPos = 0;
+
+        public ArrayDequeIterator() {
+            _wizPos = 0;
+        }
+
+        /**
+         * @return Returns `true` if it has next element, otherwise false.
+         */
+        @Override
+        public boolean hasNext() {
+            return _wizPos < _size;
+        }
+
+        /**
+         * Returns the element in this position and move to the next position.
+         * @return Returns the element in this position.
+         */
+        @Override
+        public T next() {
+            T returnItem = get(_wizPos);
+            _wizPos += 1;
+            return returnItem;
+        }
     }
 }
