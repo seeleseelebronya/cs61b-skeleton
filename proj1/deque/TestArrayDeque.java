@@ -27,7 +27,7 @@ public class TestArrayDeque {
         AList<Integer> L = new AList<>();
         ArrayDeque<Integer> buggyL = new ArrayDeque<>();
 
-        int N = 10000;
+        int N = 100000;
         for (int i = 0; i < N; i += 1) {
             int operationNumber = StdRandom.uniform(0, 4);
             if (operationNumber == 0) {
@@ -91,7 +91,7 @@ public class TestArrayDeque {
         AList<Integer> D = new AList<>();
         ArrayDeque<Integer> BuggyD = new ArrayDeque<>();
 
-        int N = 10000;
+        int N = 100000;
         for (int i = 0; i < N; i += 1) {
             int operationNumber = StdRandom.uniform(0, 8);
             switch (operationNumber) {
