@@ -1,10 +1,12 @@
 package deque;
 
-public class LinkedListDeque<T> {
-    private Node _sentinel;
+import java.util.Iterator;
+
+public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
+    private final Node _sentinel;
     private int _size;
 
-    public class Node {
+    private class Node {
         public T _item;
         public Node _prev;
         public Node _next;
@@ -45,6 +47,7 @@ public class LinkedListDeque<T> {
      * Assume that the item is not null.
      * @param item the item you want to add.
      */
+    @Override
     public void addFirst(T item) {
         add(item, _sentinel);
     }
@@ -54,25 +57,21 @@ public class LinkedListDeque<T> {
      * Assume that the item is not null.
      * @param item the item you want to add.
      */
+    @Override
     public void addLast(T item) {
         add(item, _sentinel._prev);
     }
 
     /**
-     * @return Returns `true` if deque is empty, `false` otherwise.
-     */
-    public boolean isEmpty() {
-        return _size == 0;
-    }
-
-    /**
      * @return Returns the number of items in the deque
      */
+    @Override
     public int size() {
         return _size;
     }
 
     /** Prints the items in the deque from first to last, separated by a space. */
+    @Override
     public void printDeque() {
         for (Node p = _sentinel._next; p._next != _sentinel; p = p._next) {
             System.out.print(p._item + " ");
@@ -100,20 +99,24 @@ public class LinkedListDeque<T> {
     }
 
     /**
+     * Removes and returns the first item of the deque.
      * @return
      * Removes and returns the item at the front of the deque.
      * If no such item exist, returns `null`.
      */
+    @Override
     public T removeFirst() {
         Node first = _sentinel._next;
         return remove(first);
     }
 
     /**
+     * Removes and returns the last item of the deque.
      * @return
      * Removes and returns the item at the back of the deque.
      * If no such item exist, returns `null`.
      */
+    @Override
     public T removeLast() {
         Node last = _sentinel._prev;
         return remove(last);
@@ -126,6 +129,7 @@ public class LinkedListDeque<T> {
      * @return Returns the item at the given index.
      * If no such item exist, returns `null`.
      */
+    @Override
     public T get(int index) {
        if (index < 0 || index >= _size) {
            return null;
@@ -161,5 +165,54 @@ public class LinkedListDeque<T> {
             return _sentinel._next;
         }
         return getNode(index - 1)._next;
+    }
+
+    /**
+     * Returns an iterator of the LinkedListDeque.
+     * @return Returns an iterator of the LinkedListDeque.
+     */
+    @Override
+    public Iterator<T> iterator() {
+        return new LinkedListIterator();
+    }
+
+    private class LinkedListIterator implements Iterator<T> {
+        Node _seer;
+
+        public LinkedListIterator() {
+            _seer = _sentinel._next;
+        }
+
+        /**
+         * Returns if it has next item.
+         * @return Returns true if it has next item, otherwise false.
+         */
+        @Override
+        public boolean hasNext() {
+            return _seer == _sentinel;
+        }
+
+        /**
+         * Returns the current item and move to the next Node.
+         * @return Returns the current item.
+         */
+        @Override
+        public T next() {
+            T returnItem = _seer._item;
+            _seer = _seer._next;
+            return returnItem;
+        }
+    }
+
+    /**
+     * Returns if the parameter o is equal to the Deque.
+     * @param o Another Deque you want to compare to.
+     * @return  Returns whether or not the parameter o is equal to the Deque.
+     * o is considered equal if it is a Deque and if it contains the same contents
+     * (as goverened by the generic T’s equals method) in the same order.
+     */
+    @Override
+    public boolean equals(Object o) {
+        return Deque.equals(this, o);
     }
 }
