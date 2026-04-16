@@ -196,4 +196,31 @@ public class TestArrayDeque {
         int actual = D.size();
         assertEquals("Bad size of array deque.", expect, actual);
     }
+
+    /** Test print deque. */
+    @Test
+    public void testPrintDeque() {
+        ArrayDeque<Integer> D = new ArrayDeque<>();
+        D.addFirst(50);
+        D.addLast(61);
+        D.addFirst(18);
+
+        D.printDeque();
+    }
+
+    /** Test if the iterator works. */
+    @Test
+    public void testIterator() {
+        ArrayDeque<Integer> D = new ArrayDeque<>();
+        D.addFirst(50);
+        D.addLast(61);
+        D.addFirst(18);
+
+        String expect = "18 50 61 ";
+        String actual = "";
+        for (int item : D) {
+            actual += item + " ";
+        }
+        assertEquals("Iterator doesn't works well", expect, actual);
+    }
 }
