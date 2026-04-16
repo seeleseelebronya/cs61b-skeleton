@@ -7,6 +7,7 @@ public class MaxArrayDeque<T> extends ArrayDeque<T> {
 
     /** Create a new MaxArrayDeque with the given Comparator. */
     public MaxArrayDeque(Comparator<T> c) {
+        super();
         _comparator = c;
     }
 
@@ -17,6 +18,7 @@ public class MaxArrayDeque<T> extends ArrayDeque<T> {
      * If the MaxArrayDeque is empty, returns `null`.
      */
     public T max() {
+        return max(_comparator);
     }
 
     /**
@@ -27,6 +29,16 @@ public class MaxArrayDeque<T> extends ArrayDeque<T> {
      * If the MaxArrayDeque is empty, returns `null`.
      */
     public T max(Comparator<T> c) {
+        if (isEmpty()) {
+            return null;
+        }
 
+        T max = get(0);
+        for (T item : this) {
+            if (c.compare(item, max) > 0) {
+                max = item;
+            }
+        }
+        return max;
     }
 }
