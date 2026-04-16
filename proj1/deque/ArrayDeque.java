@@ -2,7 +2,7 @@ package deque;
 
 import java.util.Iterator;
 
-public class ArrayDeque<T> implements Iterable<T> {
+public class ArrayDeque<T> implements Deque<T>, Iterable<T> {
     private static final int INIT_MAX_SIZE = 100;
 
     private T[] _items;
@@ -79,6 +79,7 @@ public class ArrayDeque<T> implements Iterable<T> {
      * If the array is fulled, the array will be resized.
      * @param item the item you want to add.
      */
+    @Override
     public void addFirst(T item) {
         if (_size >= _items.length) {
             resize(_size * 2);
@@ -94,6 +95,7 @@ public class ArrayDeque<T> implements Iterable<T> {
      * If the array is fulled, the array will be resized.
      * @param item the item you want to add.
      */
+    @Override
     public void addLast(T item) {
         if (_size >= _items.length) {
             resize(_size * 2);
@@ -103,17 +105,17 @@ public class ArrayDeque<T> implements Iterable<T> {
         _nextBack = move(_nextBack, Side.RIGHT);
     }
 
-    /** @return Returns `true` if deque is empty, `false` otherwise */
-    public boolean isEmpty() {
-        return _size == 0;
-    }
-
-    /** @return Returns the number of items in the deque. */
+    /**
+     * Returns the number of items in the deque.
+     * @return Returns the number of items in the deque.
+     */
+    @Override
     public int size() {
         return _size;
     }
 
     /** Prints the items in the deque from first to last, separated by a space. */
+    @Override
     public void printDeque() {
         for (int i = 0; i < _size; i += 1) {
             System.out.print(get(i) + " ");
@@ -144,6 +146,7 @@ public class ArrayDeque<T> implements Iterable<T> {
      * Returns the item at the front of the deque.
      * If no such item exists, return `null`.
      */
+    @Override
     public T removeFirst() {
         if (_size == 0) {
             return null;
@@ -166,6 +169,7 @@ public class ArrayDeque<T> implements Iterable<T> {
      * Returns the item at the back of the deque.
      * If no such item exists, return `null`.
      */
+    @Override
     public T removeLast() {
         if (_size == 0) {
             return null;
@@ -187,6 +191,7 @@ public class ArrayDeque<T> implements Iterable<T> {
      * Return the ith item of the deque.
      * If no such item exists, returns `null`.
      */
+    @Override
     public T get(int i) {
         if (i < 0 || i >= _size) {
             return null;
@@ -197,8 +202,10 @@ public class ArrayDeque<T> implements Iterable<T> {
     }
 
     /**
-     * @return Returns the `Iterator` of the ArrayDeque.
+     * Returns an `Iterator` of the ArrayDeque.
+     * @return Returns an `Iterator` of the ArrayDeque.
      */
+    @Override
     public Iterator<T> iterator() {
         return new ArrayDequeIterator();
     }
@@ -211,6 +218,7 @@ public class ArrayDeque<T> implements Iterable<T> {
         }
 
         /**
+         * Returns if `this` has next item.
          * @return Returns `true` if it has next element, otherwise false.
          */
         @Override
@@ -228,5 +236,17 @@ public class ArrayDeque<T> implements Iterable<T> {
             _wizPos += 1;
             return returnItem;
         }
+    }
+
+    /**
+     * Returns if the parameter o is equal to the Deque.
+     * @param o Another Deque you want to compare to.
+     * @return  Returns whether or not the parameter o is equal to the Deque.
+     * o is considered equal if it is a Deque and if it contains the same contents
+     * (as goverened by the generic T’s equals method) in the same order.
+     */
+    @Override
+    public boolean equals(Object o) {
+        return Deque.equals(this, o);
     }
 }
