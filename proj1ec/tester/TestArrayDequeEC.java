@@ -18,7 +18,7 @@ public class TestArrayDequeEC {
 
         for (int i = 0; i < N; i += 1) {
             // Check if the size of two deque are equal.
-            assertEquals("Size of two deque are not equal",
+            assertEquals("The return values of size() of two deque are not equal!",
                     solution.size(), studentAD.size());
 
             int operationNumber = StdRandom.uniform(0, maxCase + 1);
@@ -45,8 +45,10 @@ public class TestArrayDequeEC {
                     // Call removeFirst
                     Integer expect = solution.removeFirst();
                     Integer actual = studentAD.removeFirst();
-                    assertEquals("First item of two deque are not equal!",
-                            expect, actual);
+                    assertEquals(
+                            "The return values of removeFirst() of two deque are not equal!",
+                            expect, actual
+                    );
                     break;
                 }
                 case 3: {
@@ -57,8 +59,10 @@ public class TestArrayDequeEC {
                     // Call removeLast
                     Integer expect = solution.removeLast();
                     Integer actual = studentAD.removeLast();
-                    assertEquals("Last item of two deque are not equal!",
-                            expect, actual);
+                    assertEquals(
+                            "The return values of removeLast() of two deque are not equal!",
+                            expect, actual
+                    );
                     break;
                 }
                 // Optional. To activate this part,
@@ -72,8 +76,10 @@ public class TestArrayDequeEC {
                     for (int j = 0; j < solution.size(); j += 1) {
                         Integer expect = solution.get(j);
                         Integer actual = studentAD.get(j);
-                        assertEquals("The ith item of two deque are not equal.",
-                                expect, actual);
+                        assertEquals(
+                                "The return values of get(i) of two deque are not equal!",
+                                expect, actual
+                        );
                     }
                     break;
                 }
