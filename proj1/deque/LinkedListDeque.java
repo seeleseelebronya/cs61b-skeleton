@@ -11,7 +11,7 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
         Node<T> _prev;
         Node<T> _next;
 
-        public Node(T item) {
+        Node(T item) {
             _item = item;
             _prev = this;
             _next = this;
@@ -25,10 +25,11 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
     }
 
     /**
-     * Adds an Item of type `T` after the given Node<T>.
-     * After the new Node<T> is added, `_size` will plus 1.
+     * A helper method for {@link #addFirst} and {@link #addLast}.
+     * Adds an Item of type {@code T} after the given Node<T>.
+     * After the new {@code Node<T>} is added, {@code _size} will plus 1.
      * @param item the item you want to add.
-     * @param prev the Node<T> before the new Node<T>.
+     * @param prev the {@code Node<T>} before the new {@code Node<T>}.
      */
     private void add(T item, Node<T> prev) {
         Node<T> next = prev._next;
@@ -43,7 +44,7 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
     }
 
     /**
-     * Adds an Item of type `T` to the front of the deque.
+     * Adds an Item of type {@code T} to the front of the deque.
      * Assume that the item is not null.
      * @param item the item you want to add.
      */
@@ -53,7 +54,7 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
     }
 
     /**
-     * Adds an item of type `T` to the back of the deque.
+     * Adds an item of type {@code T} to the back of the deque.
      * Assume that the item is not null.
      * @param item the item you want to add.
      */
@@ -63,7 +64,8 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
     }
 
     /**
-     * @return Returns the number of items in the deque
+     * Returns the number of items in the deque.
+     * @return The number of items in the deque.
      */
     @Override
     public int size() {
@@ -80,10 +82,11 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
     }
 
     /**
-     * Remove the Node<T> from the deque.
-     * If the Node<T> is removed success, `_size` will be subtracted by 1.
+     * A helper method for {@link #removeFirst()} and {@link #removeLast()}.
+     * Remove the parameter {@code Node<T>} from the deque.
+     * If the {@code Node<T>} is removed success, {@code _size} will be subtracted by 1.
      * @param node The node you want to remove.
-     * @return Returns the item in the removed node.
+     * @return The item in the removed node.
      * If no node exist, returns `null`.
      */
     private T remove(Node<T> node) {
@@ -179,7 +182,7 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
     private class LinkedListIterator implements Iterator<T> {
         Node<T> _seer;
 
-        public LinkedListIterator() {
+        LinkedListIterator() {
             _seer = _sentinel._next;
         }
 
@@ -189,7 +192,7 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
          */
         @Override
         public boolean hasNext() {
-            return _seer == _sentinel;
+            return _seer != _sentinel;
         }
 
         /**
