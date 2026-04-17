@@ -28,8 +28,8 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
      * A helper method for {@link #addFirst} and {@link #addLast}.
      * Adds an Item of type {@code T} after the given Node<T>.
      * After the new {@code Node<T>} is added, {@code _size} will plus 1.
-     * @param item the item you want to add.
-     * @param prev the {@code Node<T>} before the new {@code Node<T>}.
+     * @param item The item you want to add.
+     * @param prev The {@code Node<T>} before the new {@code Node<T>}.
      */
     private void add(T item, Node<T> prev) {
         Node<T> next = prev._next;
@@ -45,7 +45,7 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
 
     /**
      * Adds an Item of type {@code T} to the front of the deque.
-     * Assume that the item is not null.
+     * Assume that the item is not {@code null}.
      * @param item the item you want to add.
      */
     @Override
@@ -55,7 +55,7 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
 
     /**
      * Adds an item of type {@code T} to the back of the deque.
-     * Assume that the item is not null.
+     * Assume that the item is not {@code null}.
      * @param item the item you want to add.
      */
     @Override
@@ -87,7 +87,7 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
      * If the {@code Node<T>} is removed success, {@code _size} will be subtracted by 1.
      * @param node The node you want to remove.
      * @return The item in the removed node.
-     * If no node exist, returns `null`.
+     * If no node exist, returns {@code null}.
      */
     private T remove(Node<T> node) {
         if (_size == 0) {
@@ -103,9 +103,8 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
 
     /**
      * Removes and returns the first item of the deque.
-     * @return
-     * Removes and returns the item at the front of the deque.
-     * If no such item exist, returns `null`.
+     * @return The item at the front of the deque.
+     * If no such item exist, returns {@code null}.
      */
     @Override
     public T removeFirst() {
@@ -115,9 +114,8 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
 
     /**
      * Removes and returns the last item of the deque.
-     * @return
-     * Removes and returns the item at the back of the deque.
-     * If no such item exist, returns `null`.
+     * @return The item at the back of the deque.
+     * If no such item exist, returns {@code null}.
      */
     @Override
     public T removeLast() {
@@ -128,9 +126,9 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
     /**
      * Get the item at the given index, where 0 is te front, 1 is the _next item,
      * and so forth.
-     * @param index the given index.
-     * @return Returns the item at the given index.
-     * If no such item exist, returns `null`.
+     * @param index The given index.
+     * @return The item at the given index.
+     * If no such item exist, returns {@code null}.
      */
     @Override
     public T get(int index) {
@@ -146,10 +144,10 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
     }
 
     /**
-     * Same as `get`, but uses recursion.
+     * Same as {@link #get}, but uses recursion.
      * @param index the given index.
-     * @return Returns the item at the given index.
-     * If no such item exist, returns `null`.
+     * @return The item at the given index.
+     * If no such item exist, returns {@code null}.
      */
     public T getRecursive(int index) {
         if (index < 0 || index >= _size) {
@@ -159,9 +157,10 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
     }
 
     /**
-     * Get the ith Node<T> of the deque.
-     * @param index the given index.
-     * @return Returns the ith Node<T> after sentinel.
+     * A helper method for {@link #getRecursive}.
+     * Get the ith {@code Node<T>} of the deque.
+     * @param index The given index.
+     * @return The ith {@code Node<T>} after sentinel.
      */
     private Node<T> getNode(int index) {
         if (index == 0) {
@@ -172,7 +171,7 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
 
     /**
      * Returns an iterator of the LinkedListDeque.
-     * @return Returns an iterator of the LinkedListDeque.
+     * @return Iterator of the LinkedListDeque.
      */
     @Override
     public Iterator<T> iterator() {
@@ -188,7 +187,7 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
 
         /**
          * Returns if it has next item.
-         * @return Returns true if it has next item, otherwise false.
+         * @return {@code true}if it has next item, otherwise {@code false}.
          */
         @Override
         public boolean hasNext() {
@@ -196,8 +195,8 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
         }
 
         /**
-         * Returns the current item and move to the next Node<T>.
-         * @return Returns the current item.
+         * Returns the current item and move to the next {@code Node<T>}
+         * @return The current item.
          */
         @Override
         public T next() {
@@ -208,11 +207,11 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
     }
 
     /**
-     * Returns if the parameter o is equal to the Deque.
+     * Returns whether or not the parameter {@code o} is equal to the Deque.
      * @param o Another Deque you want to compare to.
-     * @return  Returns whether or not the parameter o is equal to the Deque.
-     * o is considered equal if it is a Deque and if it contains the same contents
-     * (as goverened by the generic T’s equals method) in the same order.
+     * @return  Whether or not the parameter {@code o} is equal to the Deque.
+     * {@code o} is considered equal if it is a Deque and if it contains the same contents
+     * (as governed by the generic {@code T}’s equals method) in the same order.
      */
     @Override
     public boolean equals(Object o) {
