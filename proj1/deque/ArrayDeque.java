@@ -243,10 +243,45 @@ public class ArrayDeque<T> implements Deque<T>, Iterable<T> {
      * @param o Another Deque you want to compare to.
      * @return  Returns whether or not the parameter o is equal to the Deque.
      * o is considered equal if it is a Deque and if it contains the same contents
-     * (as goverened by the generic T’s equals method) in the same order.
+     * (as governed by the generic T’s equals method) in the same order.
      */
     @Override
     public boolean equals(Object o) {
-        return Deque.equals(this, o);
+        if (this == o) {
+            return true;
+        }
+
+        if (o == null) {
+            return false;
+        }
+
+        if (!(o instanceof Deque d)) {
+            return false;
+        }
+
+        if (this.size() != d.size()) {
+            return false;
+        }
+
+        if (d instanceof Iterable) {
+            // Try to use Iterator to improve efficiency (O(n)).
+            Iterator<T> iterator1 = this.iterator();
+            Iterator<T> iterator2 = ((Iterable) d).iterator();
+            while (iterator1.hasNext()) {
+                T item1 = iterator1.next();
+                T item2 = iterator2.next();
+                if (!item1.equals(item2)) {
+                    return false;
+                }
+            }
+        } else {
+            // Fallback to get(i) method for d, but it maybe not effective (O(n^2)).
+            for (int i = 0; i < this.size(); i += 1) {
+                if (!this.get(i).equals(d.get(i))) {
+                    return false;
+                }
+            }
+        }
+        return true;
     }
 }

@@ -213,6 +213,43 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
      */
     @Override
     public boolean equals(Object o) {
-        return Deque.equals(this, o);
+        if (this == o) {
+            return true;
+        }
+
+        if (o == null) {
+            return false;
+        }
+
+        if (!(o instanceof Deque d)) {
+            return false;
+        }
+
+        if (this.size() != d.size()) {
+            return false;
+        }
+
+        if (d instanceof Iterable) {
+            // Try to use Iterator to improve efficiency (O(n)).
+            Iterator<T> iterator1 = this.iterator();
+            Iterator<T> iterator2 = ((Iterable) d).iterator();
+            while (iterator1.hasNext()) {
+                T item1 = iterator1.next();
+                T item2 = iterator2.next();
+                if (!item1.equals(item2)) {
+                    return false;
+                }
+            }
+        } else {
+            // Fallback to get(i) method for d, but it maybe not effective (O(n^2)).
+            Node current = _sentinel._next;
+            for (int i = 0; i < this.size(); i += 1) {
+                if (!current._item.equals(d.get(i))) {
+                    return false;
+                }
+                current = current._next;
+            }
+        }
+        return true;
     }
 }
