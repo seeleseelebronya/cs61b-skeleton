@@ -6,7 +6,7 @@ import java.util.Comparator;
 
 public class TestMaxArrayDeque {
     /** Compare elements as int. */
-    public static class compareAsInt<T> implements Comparator<T> {
+    public static class CompareAsInt<T> implements Comparator<T> {
         @Override
         public int compare(T a, T b) {
             return (int) a - (int) b;
@@ -14,7 +14,7 @@ public class TestMaxArrayDeque {
     }
 
     /** Compare elements as String. */
-    public static class compareAsString<T> implements Comparator<T> {
+    public static class CompareAsString<T> implements Comparator<T> {
         @Override
         public int compare(T a, T b) {
             return a.toString().compareTo(b.toString());
@@ -23,7 +23,7 @@ public class TestMaxArrayDeque {
 
     @Test
     public void testComparators() {
-        Comparator<Integer> integerComparator = new compareAsInt<>();
+        Comparator<Integer> integerComparator = new CompareAsInt<>();
 
         MaxArrayDeque<Integer> maxAD = new MaxArrayDeque<>(integerComparator);
         maxAD.addFirst(61);
@@ -34,7 +34,7 @@ public class TestMaxArrayDeque {
         int actual = maxAD.max();
         assertEquals("Find wrong max value", expect, actual);
 
-        Comparator<Integer> stringComparator = new compareAsString<>();
+        Comparator<Integer> stringComparator = new CompareAsString<>();
         actual = maxAD.max(stringComparator);
         assertEquals("Find wrong max value", expect, actual);
     }

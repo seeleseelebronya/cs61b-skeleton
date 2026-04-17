@@ -67,39 +67,39 @@ public class TestArrayDeque {
     @Test
     public void testDeque() {
         AList<Integer> D = new AList<>();
-        ArrayDeque<Integer> BuggyD = new ArrayDeque<>();
+        ArrayDeque<Integer> buggyD = new ArrayDeque<>();
 
         int N = 40;
         for (int i = 0; i < N; i += 1) {
             int randVal = StdRandom.uniform(0, 100);
             D.addFirst(randVal);
-            BuggyD.addFirst(randVal);
+            buggyD.addFirst(randVal);
 
             randVal = StdRandom.uniform(0, 100);
             D.addLast(randVal);
-            BuggyD.addLast(randVal);
+            buggyD.addLast(randVal);
         }
 
-        assertEquals("size not equal", D.size(), BuggyD.size());
-        assertEquals("first not equal", D.get(0), BuggyD.get(0));
-        assertEquals("last not equal", D.get(D.size() - 1), BuggyD.get(BuggyD.size() - 1));
+        assertEquals("size not equal", D.size(), buggyD.size());
+        assertEquals("first not equal", D.get(0), buggyD.get(0));
+        assertEquals("last not equal", D.get(D.size() - 1), buggyD.get(buggyD.size() - 1));
     }
 
     /** Full randomized test to test deque */
     @Test
     public void testDequeRandom() {
         AList<Integer> D = new AList<>();
-        ArrayDeque<Integer> BuggyD = new ArrayDeque<>();
+        ArrayDeque<Integer> buggyD = new ArrayDeque<>();
 
         int N = 100000;
         for (int i = 0; i < N; i += 1) {
-            int operationNumber = StdRandom.uniform(0, 8);
+            int operationNumber = StdRandom.uniform(0, 6);
             switch (operationNumber) {
                 case 0: {
                     // addLast
                     int randVal = StdRandom.uniform(0, 100);
                     D.addLast(randVal);
-                    BuggyD.addLast(randVal);
+                    buggyD.addLast(randVal);
                     break;
                 }
 
@@ -107,67 +107,42 @@ public class TestArrayDeque {
                     // addFirst
                     int randVal = StdRandom.uniform(0, 100);
                     D.addFirst(randVal);
-                    BuggyD.addFirst(randVal);
+                    buggyD.addFirst(randVal);
                     break;
                 }
 
                 case 2: {
-                    // getFirst
-                    if (D.size() == 0) {
-                        continue;
-                    }
-
-                    int expect = D.get(0);
-                    int actual = BuggyD.get(0);
-                    assertEquals("The first item of two deque are not equal", expect, actual);
-                    break;
-                }
-
-                case 3: {
                     // Compare size
-                    int expect= D.size();
-                    int actual= BuggyD.size();
+                    int expect = D.size();
+                    int actual = buggyD.size();
                     assertEquals("Size of two lists not equal", expect, actual);
                     break;
                 }
 
-                case 4: {
-                    // getLast
-                    int size = D.size();
-                    if (size == 0) {
-                        continue;
-                    }
-
-                    int expect = D.get(size - 1);
-                    int actual = BuggyD.get(size - 1);
-                    assertEquals("Value of last item in two list not equal", expect, actual);
-                    break;
-                }
-
-                case 5: {
+                case 3: {
                     // removeLast
                     if (D.size() == 0) {
                         continue;
                     }
 
                     int expect = D.removeLast();
-                    int actual = BuggyD.removeLast();
+                    int actual = buggyD.removeLast();
                     assertEquals("last item not equal", expect, actual);
                     break;
                 }
-                case 6: {
+                case 4: {
                     // removeFirst
                     if (D.size() == 0) {
                         continue;
                     }
 
                     int expect = D.removeFirst();
-                    int actual = BuggyD.removeFirst();
+                    int actual = buggyD.removeFirst();
                     assertEquals("first item not equal", expect, actual);
                     break;
                 }
 
-                case 7: {
+                case 5: {
                     // get(i)
                     if (D.size() == 0) {
                         continue;
@@ -175,11 +150,13 @@ public class TestArrayDeque {
 
                     int randIndex = StdRandom.uniform(0, D.size());
                     int expect = D.get(randIndex);
-                    int actual = BuggyD.get(randIndex);
+                    int actual = buggyD.get(randIndex);
                     assertEquals("The " + randIndex + "item of two deque are not equal",
                                  expect, actual);
                     break;
                 }
+                default:
+                    break;
             }
         }
     }

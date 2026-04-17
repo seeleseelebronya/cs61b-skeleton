@@ -4,13 +4,13 @@ import edu.princeton.cs.algs4.StdAudio;
 import edu.princeton.cs.algs4.StdDraw;
 
 public class HarpHero {
-    public static final String keyboard = "q2we4r5ty7u8i9op-[=zxdcfvgbnjmk,.;/' ";
-    public final Harp[] Harps;
+    public static final String KEYBOARD = "q2we4r5ty7u8i9op-[=zxdcfvgbnjmk,.;/' ";
+    private final Harp[] harps;
 
     public HarpHero() {
-        Harps = new Harp[keyboard.length()];
-        for (int i = 0; i < keyboard.length(); i += 1) {
-            Harps[i] = new Harp(frequency(i));
+        harps = new Harp[KEYBOARD.length()];
+        for (int i = 0; i < KEYBOARD.length(); i += 1) {
+            harps[i] = new Harp(frequency(i));
         }
     }
 
@@ -31,8 +31,8 @@ public class HarpHero {
      * If the key is not matched, returns -1.
      */
     public static int keyToIndex(char key) {
-        for (int i = 0; i < keyboard.length(); i += 1) {
-            if (key == keyboard.charAt(i)) {
+        for (int i = 0; i < KEYBOARD.length(); i += 1) {
+            if (key == KEYBOARD.charAt(i)) {
                 return i;
             }
         }
@@ -48,23 +48,23 @@ public class HarpHero {
             if (StdDraw.hasNextKeyTyped()) {
                 char key = StdDraw.nextKeyTyped();
                 int keyIndex = keyToIndex(key);
-                if (0 <= keyIndex && keyIndex <= keyboard.length()) {
-                    harp.Harps[keyIndex].pluck();
+                if (0 <= keyIndex && keyIndex <= KEYBOARD.length()) {
+                    harp.harps[keyIndex].pluck();
                 }
             }
 
             /* compute the superposition of samples */
             double sample = 0;
-            for (int i = 0; i < keyboard.length(); i += 1) {
-                sample += harp.Harps[i].sample();
+            for (int i = 0; i < KEYBOARD.length(); i += 1) {
+                sample += harp.harps[i].sample();
             }
 
             /* play the sample on standard audio */
             StdAudio.play(sample);
 
             /* advance the simulation of each harp string by one step */
-            for (int i = 0; i < keyboard.length(); i += 1) {
-                harp.Harps[i].tic();
+            for (int i = 0; i < KEYBOARD.length(); i += 1) {
+                harp.harps[i].tic();
             }
         }
     }
