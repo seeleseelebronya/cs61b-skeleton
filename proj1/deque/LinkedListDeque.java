@@ -3,13 +3,13 @@ package deque;
 import java.util.Iterator;
 
 public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
-    private final Node _sentinel;
+    private final Node<T> _sentinel;
     private int _size;
 
-    private class Node {
-        public T _item;
-        public Node _prev;
-        public Node _next;
+    private static class Node<T> {
+        T _item;
+        Node<T> _prev;
+        Node<T> _next;
 
         public Node(T item) {
             _item = item;
@@ -20,20 +20,20 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
 
     /** Creates an empty linked list deque */
     public LinkedListDeque() {
-        _sentinel = new Node(null);
+        _sentinel = new Node<T>(null);
         _size = 0;
     }
 
     /**
-     * Adds an Item of type `T` after the given Node.
-     * After the new Node is added, `_size` will plus 1.
+     * Adds an Item of type `T` after the given Node<T>.
+     * After the new Node<T> is added, `_size` will plus 1.
      * @param item the item you want to add.
-     * @param prev the Node before the new Node.
+     * @param prev the Node<T> before the new Node<T>.
      */
-    private void add(T item, Node prev) {
-        Node next = prev._next;
+    private void add(T item, Node<T> prev) {
+        Node<T> next = prev._next;
 
-        Node newNode = new Node(item);
+        Node<T> newNode = new Node<T>(item);
         newNode._prev = prev;
         newNode._next = next;
 
@@ -73,20 +73,20 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
     /** Prints the items in the deque from first to last, separated by a space. */
     @Override
     public void printDeque() {
-        for (Node p = _sentinel._next; p._next != _sentinel; p = p._next) {
+        for (Node<T> p = _sentinel._next; p._next != _sentinel; p = p._next) {
             System.out.print(p._item + " ");
         }
         System.out.println("\b");
     }
 
     /**
-     * Remove the Node from the deque.
-     * If the Node is removed success, `_size` will be subtracted by 1.
+     * Remove the Node<T> from the deque.
+     * If the Node<T> is removed success, `_size` will be subtracted by 1.
      * @param node The node you want to remove.
      * @return Returns the item in the removed node.
      * If no node exist, returns `null`.
      */
-    private T remove(Node node) {
+    private T remove(Node<T> node) {
         if (_size == 0) {
             return null;
         }
@@ -106,7 +106,7 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
      */
     @Override
     public T removeFirst() {
-        Node first = _sentinel._next;
+        Node<T> first = _sentinel._next;
         return remove(first);
     }
 
@@ -118,7 +118,7 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
      */
     @Override
     public T removeLast() {
-        Node last = _sentinel._prev;
+        Node<T> last = _sentinel._prev;
         return remove(last);
     }
 
@@ -131,15 +131,15 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
      */
     @Override
     public T get(int index) {
-       if (index < 0 || index >= _size) {
-           return null;
-       }
+        if (index < 0 || index >= _size) {
+            return null;
+        }
 
-       Node p = _sentinel._next;
-       for (int i = 0; i < index; i += 1) {
-           p = p._next;
-       }
-       return p._item;
+        Node<T> p = _sentinel._next;
+        for (int i = 0; i < index; i += 1) {
+            p = p._next;
+        }
+        return p._item;
     }
 
     /**
@@ -156,11 +156,11 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
     }
 
     /**
-     * Get the ith Node of the deque.
+     * Get the ith Node<T> of the deque.
      * @param index the given index.
-     * @return Returns the ith Node after sentinel.
+     * @return Returns the ith Node<T> after sentinel.
      */
-    private Node getNode(int index) {
+    private Node<T> getNode(int index) {
         if (index == 0) {
             return _sentinel._next;
         }
@@ -177,7 +177,7 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
     }
 
     private class LinkedListIterator implements Iterator<T> {
-        Node _seer;
+        Node<T> _seer;
 
         public LinkedListIterator() {
             _seer = _sentinel._next;
@@ -193,7 +193,7 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
         }
 
         /**
-         * Returns the current item and move to the next Node.
+         * Returns the current item and move to the next Node<T>.
          * @return Returns the current item.
          */
         @Override
@@ -242,7 +242,7 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
             }
         } else {
             // Fallback to get(i) method for d, but it maybe not effective (O(n^2)).
-            Node current = _sentinel._next;
+            Node<T> current = _sentinel._next;
             for (int i = 0; i < this.size(); i += 1) {
                 if (!current._item.equals(d.get(i))) {
                     return false;

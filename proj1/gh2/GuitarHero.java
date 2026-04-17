@@ -4,12 +4,12 @@ import edu.princeton.cs.algs4.StdAudio;
 import edu.princeton.cs.algs4.StdDraw;
 
 public class GuitarHero {
-    public static final String keyboard = "q2we4r5ty7u8i9op-[=zxdcfvgbnjmk,.;/' ";
-    public final GuitarString[] guitarStrings;
+    public static final String KEYBOARD = "q2we4r5ty7u8i9op-[=zxdcfvgbnjmk,.;/' ";
+    private final GuitarString[] guitarStrings;
 
     public GuitarHero() {
-        guitarStrings = new GuitarString[keyboard.length()];
-        for (int i = 0; i < keyboard.length(); i += 1) {
+        guitarStrings = new GuitarString[KEYBOARD.length()];
+        for (int i = 0; i < KEYBOARD.length(); i += 1) {
             guitarStrings[i] = new GuitarString(frequency(i));
         }
     }
@@ -31,8 +31,8 @@ public class GuitarHero {
      * If the key is not matched, returns -1.
      */
     public static int keyToIndex(char key) {
-        for (int i = 0; i < keyboard.length(); i += 1) {
-            if (key == keyboard.charAt(i)) {
+        for (int i = 0; i < KEYBOARD.length(); i += 1) {
+            if (key == KEYBOARD.charAt(i)) {
                 return i;
             }
         }
@@ -48,14 +48,14 @@ public class GuitarHero {
             if (StdDraw.hasNextKeyTyped()) {
                 char key = StdDraw.nextKeyTyped();
                 int keyIndex = keyToIndex(key);
-                if (0 <= keyIndex && keyIndex <= keyboard.length()) {
+                if (0 <= keyIndex && keyIndex <= KEYBOARD.length()) {
                     guitar.guitarStrings[keyIndex].pluck();
                 }
             }
 
             /* compute the superposition of samples */
             double sample = 0;
-            for (int i = 0; i < keyboard.length(); i += 1) {
+            for (int i = 0; i < KEYBOARD.length(); i += 1) {
                 sample += guitar.guitarStrings[i].sample();
             }
 
@@ -63,7 +63,7 @@ public class GuitarHero {
             StdAudio.play(sample);
 
             /* advance the simulation of each guitar string by one step */
-            for (int i = 0; i < keyboard.length(); i += 1) {
+            for (int i = 0; i < KEYBOARD.length(); i += 1) {
                 guitar.guitarStrings[i].tic();
             }
         }

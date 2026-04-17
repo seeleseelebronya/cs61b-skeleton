@@ -10,7 +10,7 @@ public class ArrayDeque<T> implements Deque<T>, Iterable<T> {
     private int _nextFront;
     private int _nextBack;
 
-    private enum Side {LEFT, RIGHT}
+    private enum Side { LEFT, RIGHT }
 
     /** Create an empty array deque */
     public ArrayDeque() {
@@ -58,6 +58,8 @@ public class ArrayDeque<T> implements Deque<T>, Iterable<T> {
             case RIGHT:
                 pointer = (pointer + 1) % _items.length;
                 break;
+            default:
+                throw new IllegalArgumentException("Unexpected side value: " + side);
         }
         return pointer;
     }
