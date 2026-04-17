@@ -3,7 +3,7 @@ package deque;
 import java.util.Iterator;
 
 public class ArrayDeque<T> implements Deque<T>, Iterable<T> {
-    private static final int INIT_MAX_SIZE = 100;
+    private static final int INIT_MAX_SIZE = 10;
 
     private T[] _items;
     private int _size;
@@ -215,7 +215,7 @@ public class ArrayDeque<T> implements Deque<T>, Iterable<T> {
     private class ArrayDequeIterator implements Iterator<T> {
         private int _wizPos = 0;
 
-        public ArrayDequeIterator() {
+        ArrayDequeIterator() {
             _wizPos = 0;
         }
 
