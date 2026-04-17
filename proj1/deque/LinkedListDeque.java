@@ -221,10 +221,11 @@ public class LinkedListDeque<T> implements Deque<T>, Iterable<T> {
             return false;
         }
 
-        if (!(o instanceof Deque d)) {
+        if (!(o instanceof Deque)) {
             return false;
         }
 
+        Deque<?> d = (Deque<?>) o;
         if (this.size() != d.size()) {
             return false;
         }
