@@ -1,10 +1,12 @@
 package capers;
 
 import java.io.File;
+import java.io.IOException;
+
 import static capers.Utils.*;
 
 /** A repository for Capers 
- * @author TODO
+ * @author seeleseelebronya
  * The structure of a Capers Repository is as follows:
  *
  * .capers/ -- top level folder for all persistent data in your lab12 folder
@@ -18,8 +20,7 @@ public class CapersRepository {
     static final File CWD = new File(System.getProperty("user.dir"));
 
     /** Main metadata folder. */
-    static final File CAPERS_FOLDER = null; // TODO Hint: look at the `join`
-                                            //      function in Utils
+    static final File CAPERS_FOLDER = join(".capers/");
 
     /**
      * Does required filesystem operations to allow for persistence.
@@ -30,8 +31,14 @@ public class CapersRepository {
      *    - dogs/ -- folder containing all of the persistent data for dogs
      *    - story -- file containing the current story
      */
-    public static void setupPersistence() {
-        // TODO
+    public static void setupPersistence() throws IOException, IOException {
+        CAPERS_FOLDER.mkdir();
+
+        File dogs = join(CAPERS_FOLDER, ".dogs/");
+        dogs.mkdir();
+
+        File story = join(CAPERS_FOLDER, "story");
+        story.createNewFile();
     }
 
     /**
