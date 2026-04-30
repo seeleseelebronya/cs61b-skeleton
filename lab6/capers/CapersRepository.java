@@ -20,7 +20,7 @@ public class CapersRepository {
     static final File CWD = new File(System.getProperty("user.dir"));
 
     /** Main metadata folder. */
-    static final File CAPERS_FOLDER = join(".capers/");
+    static final File CAPERS_FOLDER = join(".capers");
 
     /**
      * Does required filesystem operations to allow for persistence.
@@ -31,14 +31,11 @@ public class CapersRepository {
      *    - dogs/ -- folder containing all of the persistent data for dogs
      *    - story -- file containing the current story
      */
-    public static void setupPersistence() throws IOException, IOException {
+    public static void setupPersistence(){
         CAPERS_FOLDER.mkdir();
 
-        File dogs = join(CAPERS_FOLDER, ".dogs/");
+        File dogs = join(CAPERS_FOLDER, ".dogs");
         dogs.mkdir();
-
-        File story = join(CAPERS_FOLDER, "story");
-        story.createNewFile();
     }
 
     /**
@@ -48,6 +45,18 @@ public class CapersRepository {
      */
     public static void writeStory(String text) {
         // TODO
+        File story = join(CAPERS_FOLDER, "story");
+
+        String old;
+        if (story.exists()) {
+            old = readContentsAsString(story);
+        } else {
+            old = "";
+        }
+
+        String newStr = old + text + "\n";
+        System.out.println(newStr);
+        writeContents(story, newStr);
     }
 
     /**
