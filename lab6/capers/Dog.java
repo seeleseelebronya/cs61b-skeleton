@@ -39,7 +39,8 @@ public class Dog implements Serializable {
      */
     public static Dog fromFile(String name) {
         // TODO (hint: look at the Utils file)
-        return null;
+        File f = new File(name);
+        return readObject(f, Dog.class);
     }
 
     /**
@@ -57,10 +58,6 @@ public class Dog implements Serializable {
     public void saveDog() {
         // TODO (hint: don't forget dog names are unique)
         File f = new File(name);
-        if (f.exists()) {
-            return;
-        }
-
         writeObject(f, this);
     }
 
