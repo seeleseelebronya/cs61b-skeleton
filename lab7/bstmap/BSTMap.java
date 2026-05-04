@@ -126,8 +126,7 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
     /**
      * Returns String of {@code key}s in order of increasing {@code key}.
      */
-    @Override
-    public String toString() {
+    private String keysToString() {
         StringJoiner sj = new StringJoiner(" ");
         for (K key : this) {
             sj.add(key.toString());
@@ -139,7 +138,7 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
      * Print out the BSTMap in order of increasing {@code key}.
      */
     public void printInOrder() {
-        System.out.println(this.toString());
+        System.out.println(this.keysToString());
     }
 
     /* ---------------------- Private methods ---------------------- */
