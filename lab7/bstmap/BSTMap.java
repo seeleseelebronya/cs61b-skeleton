@@ -1,9 +1,6 @@
 package bstmap;
 
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.LinkedList;
-import java.util.Set;
+import java.util.*;
 
 public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
     private BSTNode<K, V> _root;
@@ -124,6 +121,25 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
     @Override
     public Iterator<K> iterator() {
         return new BSTMapIterator();
+    }
+
+    /**
+     * Returns String of {@code key}s in order of increasing {@code key}.
+     */
+    @Override
+    public String toString() {
+        StringJoiner sj = new StringJoiner(" ");
+        for (K key : this) {
+            sj.add(key.toString());
+        }
+        return sj.toString();
+    }
+
+    /**
+     * Print out the BSTMap in order of increasing {@code key}.
+     */
+    public void printInOrder() {
+        System.out.println(this.toString());
     }
 
     /* ---------------------- Private methods ---------------------- */
@@ -295,26 +311,23 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
 
     /** Iterate {@code key}s in BSTMap from small to big. */
     private class BSTMapIterator implements Iterator<K> {
-        BSTNode<K, V> _current;
         LinkedList<BSTNode<K, V>> _nodeStack;
 
         BSTMapIterator() {
             _nodeStack = new LinkedList<>();
             pushLeft(_root);
-            _current = pop();
         }
 
         @Override
         public boolean hasNext() {
-            return _current == null;
+            return !_nodeStack.isEmpty();
         }
 
         @Override
         public K next() {
-            pushLeft(_current._right);
-            BSTNode<K, V> tmp = _current;
-            _current = pop();
-            return tmp._key;
+            BSTNode<K, V> current = _nodeStack.pop();
+            pushLeft(current._right);
+            return current._key;
         }
 
         /**
@@ -328,18 +341,6 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
 
             _nodeStack.push(node);
             pushLeft(node._left);
-        }
-
-        /**
-         * Pops an element (removes the first item) in the node stack.
-         * @return The popped element in the node stack.
-         * If there is no element in the node stack, returns null.
-         */
-        private BSTNode<K, V> pop() {
-            if (_nodeStack.isEmpty()) {
-                return null;
-            }
-            return _nodeStack.pop();
         }
     }
 }

@@ -14,6 +14,7 @@ public class TestBSTMapIterator {
             M.put(N + i, 1);
             M.put(N - i, 1);
         }
+        System.out.println(M);
         Integer expect = 0;
         for (Integer actual : M) {
             assertEquals("Two elements are not equal.", expect, actual);
