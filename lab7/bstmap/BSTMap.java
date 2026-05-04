@@ -1,6 +1,7 @@
 package bstmap;
 
 import java.util.Iterator;
+import java.util.LinkedList;
 import java.util.Set;
 
 public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
@@ -105,7 +106,7 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
 
     @Override
     public Iterator<K> iterator() {
-        throw new UnsupportedOperationException();
+        return new BSTMapIterator();
     }
 
     /* ---------------------- Private methods ---------------------- */
@@ -182,6 +183,56 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
             return get(node._left, key);
         } else {
             return get(node._right, key);
+        }
+    }
+
+    /** Iterate {@code key}s in BSTMap from small to big. */
+    private class BSTMapIterator implements Iterator<K> {
+        BSTNode<K, V> _current;
+        LinkedList<BSTNode<K, V>> _nodeStack;
+
+        BSTMapIterator() {
+            _nodeStack = new LinkedList<>();
+            pushLeft(_root);
+            _current = pop();
+        }
+
+        @Override
+        public boolean hasNext() {
+            return _current == null;
+        }
+
+        @Override
+        public K next() {
+            pushLeft(_current._right);
+            BSTNode<K, V> tmp = _current;
+            _current = pop();
+            return tmp._key;
+        }
+
+        /**
+         * Push nodes at left side of the specified node recursively.
+         * @param node The specified node.
+         */
+        private void pushLeft(BSTNode<K, V> node) {
+            if (node == null) {
+                return;
+            }
+
+            _nodeStack.push(node);
+            pushLeft(node._left);
+        }
+
+        /**
+         * Pops an element (removes the first item) in the node stack.
+         * @return The popped element in the node stack.
+         * If there is no element in the node stack, returns null.
+         */
+        private BSTNode<K, V> pop() {
+            if (_nodeStack.isEmpty()) {
+                return null;
+            }
+            return _nodeStack.pop();
         }
     }
 }
