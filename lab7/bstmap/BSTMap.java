@@ -127,9 +127,7 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
 
         if (key.compareTo(node._key) == 0) {
             node._value = value;
-        }
-
-        if (key.compareTo(node._key) < 0) {
+        } else if (key.compareTo(node._key) < 0) {
             node._left = put(node._left, key, value);
         } else {
             node._right = put(node._right, key, value);
@@ -155,9 +153,7 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
 
         if (key.compareTo(node._key) == 0) {
             return true;
-        }
-
-        if (key.compareTo(node._key) < 0) {
+        } else if (key.compareTo(node._key) < 0) {
             return containsKey(node._left, key);
         } else {
             return containsKey(node._right, key);
@@ -182,9 +178,7 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
 
         if (key.compareTo(node._key) == 0) {
             return node._value;
-        }
-
-        if (key.compareTo(node._key) < 0) {
+        } else if (key.compareTo(node._key) < 0) {
             return get(node._left, key);
         } else {
             return get(node._right, key);
