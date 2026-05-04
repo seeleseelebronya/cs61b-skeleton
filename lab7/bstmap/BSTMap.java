@@ -111,31 +111,6 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
     /* ---------------------- Private methods ---------------------- */
 
     /**
-     * Helper method for {@link #put(Comparable, Object)}.
-     * Associates the specified key and value into the map.
-     * If the key is already contained, the value will be overridden by the
-     * given value.
-     * @param node The specified node of BST map.
-     * @param key The specified key.
-     * @param value The specified value.
-     */
-    private BSTNode<K, V> put(BSTNode<K, V> node, K key, V value) {
-        if (node == null) {
-            _size += 1;
-            return new BSTNode<>(key, value, null, null);
-        }
-
-        if (key.compareTo(node._key) == 0) {
-            node._value = value;
-        } else if (key.compareTo(node._key) < 0) {
-            node._left = put(node._left, key, value);
-        } else {
-            node._right = put(node._right, key, value);
-        }
-        return node;
-    }
-
-    /**
      * Helper method for {@link #containsKey(Comparable)} to find the
      * specified {@code key} in subtree recursively.
      * @param <K> The {@link Comparable} key type.
@@ -158,6 +133,31 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
         } else {
             return containsKey(node._right, key);
         }
+    }
+
+    /**
+     * Helper method for {@link #put(Comparable, Object)}.
+     * Associates the specified key and value into the map.
+     * If the key is already contained, the value will be overridden by the
+     * given value.
+     * @param node The specified node of BST map.
+     * @param key The specified key.
+     * @param value The specified value.
+     */
+    private BSTNode<K, V> put(BSTNode<K, V> node, K key, V value) {
+        if (node == null) {
+            _size += 1;
+            return new BSTNode<>(key, value, null, null);
+        }
+
+        if (key.compareTo(node._key) == 0) {
+            node._value = value;
+        } else if (key.compareTo(node._key) < 0) {
+            node._left = put(node._left, key, value);
+        } else {
+            node._right = put(node._right, key, value);
+        }
+        return node;
     }
 
     /**
