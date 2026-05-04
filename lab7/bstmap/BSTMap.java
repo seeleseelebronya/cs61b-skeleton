@@ -1,5 +1,6 @@
 package bstmap;
 
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.Set;
@@ -76,7 +77,9 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
     /** Returns a {@code Set} view of keys contains in this map. */
     @Override
     public Set<K> keySet() {
-        throw new UnsupportedOperationException();
+        Set<K> returnSet = new HashSet<>();
+        addKeys(returnSet, _root);
+        return returnSet;
     }
 
     /**
@@ -136,6 +139,31 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
         }
     }
 
+
+    /**
+     * Helper method for {@link #get(Comparable)}. Get the specified value of
+     * the specified key.
+     * @param <K> The {@link Comparable} key type.
+     * @param <V> The value type.
+     * @param node The specified node of the BST map.
+     * @param key The specified key.
+     * @return The value to which the specified {@code key} is mapped,
+     * or {@code null} if this map contains no mapping for the key.
+     */
+    private static <K extends Comparable<K> , V>
+    V get(BSTNode<K, V> node, K key) {
+        if (node == null) {
+            return null;
+        }
+
+        if (key.compareTo(node._key) == 0) {
+            return node._value;
+        } else if (key.compareTo(node._key) < 0) {
+            return get(node._left, key);
+        } else {
+            return get(node._right, key);
+        }
+    }
     /**
      * Helper method for {@link #put(Comparable, Object)}.
      * Associates the specified key and value into the map.
@@ -162,28 +190,18 @@ public class BSTMap<K extends Comparable<K>, V> implements Map61B<K, V> {
     }
 
     /**
-     * Helper method for {@link #get(Comparable)}. Get the specified value of
-     * the specified key.
-     * @param <K> The {@link Comparable} key type.
-     * @param <V> The value type.
-     * @param node The specified node of the BST map.
-     * @param key The specified key.
-     * @return The value to which the specified {@code key} is mapped,
-     * or {@code null} if this map contains no mapping for the key.
+     * Add all keys in specified node and it's subnodes to the given set.
+     * @param set The given set.
+     * @param node The specified node.
      */
-    private static <K extends Comparable<K> , V>
-    V get(BSTNode<K, V> node, K key) {
+    private static <K, V> void addKeys(Set<K> set, BSTNode<K, V> node) {
         if (node == null) {
-            return null;
+            return;
         }
 
-        if (key.compareTo(node._key) == 0) {
-            return node._value;
-        } else if (key.compareTo(node._key) < 0) {
-            return get(node._left, key);
-        } else {
-            return get(node._right, key);
-        }
+        set.add(node._key);
+        addKeys(set, node._left);
+        addKeys(set, node._right);
     }
 
     /** Iterate {@code key}s in BSTMap from small to big. */
