@@ -1,6 +1,7 @@
 package hashmap;
 
 import java.util.Collection;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Set;
 
@@ -36,13 +37,13 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
 
     /** Constructors */
     public MyHashMap() {
-        buckets = new Collection[DEFAULT_INITIAL_SIZE];
+        buckets = createTable(DEFAULT_INITIAL_SIZE);
         size = 0;
         loadFactor = DEFAULT_LOAD_FACTOR;
     }
 
     public MyHashMap(int initialSize) {
-        buckets = new Collection[initialSize];
+        buckets = createTable(DEFAULT_INITIAL_SIZE);
         size = 0;
         loadFactor = DEFAULT_LOAD_FACTOR;
     }
@@ -55,7 +56,7 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
      * @param maxLoad maximum load factor
      */
     public MyHashMap(int initialSize, double maxLoad) {
-        buckets = new Collection[initialSize];
+        buckets = createTable(initialSize);
         size = 0;
         loadFactor = maxLoad;
     }
@@ -99,18 +100,53 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
      * @param tableSize the size of the table to create
      */
     private Collection<Node>[] createTable(int tableSize) {
-        return null;
+        return new Collection[tableSize];
+    }
+
+    /**
+     * Resize the buckets with the given capacity.
+     * @param capacity The new size of buckets.
+     */
+    private void resize(int capacity) {
+        Collection<Node>[] newBuckets = createTable(capacity);
+        for (Collection<Node> bucket : buckets) {
+            for (Node node : bucket) {
+                put(node, newBuckets);
+            }
+        }
+        buckets = newBuckets;
+    }
+
+    /**
+     * Put the specified node into the specified table (a.k.a. buckets).
+     * If the map previously contained a mapping for the key of the node,
+     * the old value is replaced.
+     * @param node The specified node.
+     * @param table The specified table.
+     */
+    private void put(Node node, Collection<Node>[] table) {
+        int position = node.key.hashCode() % table.length;
+        table[position].add(node);
     }
 
     /** Removes all of the mappings from this map. */
     @Override
     public void clear() {
-        return;
+        for (int i = 0; i < buckets.length; i += 1) {
+            buckets[i] = null;
+        }
+        size = 0;
     }
 
     /** Returns true if this map contains a mapping for the specified key. */
     @Override
     public boolean containsKey(K key) {
+        int bucketIndex = key.hashCode() % buckets.length;
+        for (Node node : buckets[bucketIndex]) {
+            if (node.key.equals(key)) {
+                return true;
+            }
+        }
         return false;
     }
 
@@ -120,6 +156,12 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
      */
     @Override
     public V get(K key) {
+        int bucketIndex = key.hashCode() % buckets.length;
+        for (Node node : buckets[bucketIndex]) {
+            if (node.key.equals(key)) {
+                return node.value;
+            }
+        }
         return null;
     }
 
@@ -138,13 +180,30 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
      */
     @Override
     public void put(K key, V value) {
-        return;
+        if (size > buckets.length * loadFactor) {
+            resize(size * 2);
+        }
+
+        int bucketIndex = key.hashCode() % buckets.length;
+        for (Node node : buckets[bucketIndex]) {
+            if (node.key.equals(key)) {
+                node.value = value;
+                return;
+            }
+        }
+
+        Node newNode = createNode(key, value);
+        put(newNode, buckets);
     }
 
     /** Returns a Set view of the keys contained in this map. */
     @Override
     public Set<K> keySet() {
-        return null;
+        Set<K> returnSet = new HashSet<>();
+        for (K key : this) {
+            returnSet.add(key);
+        }
+        return returnSet;
     }
 
     /**
@@ -174,15 +233,33 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
         return new MyHashMapIterator();
     }
 
-    protected class MyHashMapIterator implements Iterator<K> {
+    /** The iterator for keys in MyHashMap. */
+    private class MyHashMapIterator implements Iterator<K> {
+        int currentBucketIndex;
+        Iterator<Node> nodeIterator;
+
+        MyHashMapIterator() {
+            currentBucketIndex = 0;
+            nodeIterator = buckets[currentBucketIndex].iterator();
+        }
+
         @Override
         public boolean hasNext() {
-            return false;
+            if (nodeIterator.hasNext()) {
+                return true;
+            }
+
+            currentBucketIndex++;
+            if (currentBucketIndex > buckets.length) {
+                return false;
+            }
+
+            return hasNext();
         }
 
         @Override
         public K next() {
-            return null;
+            return nodeIterator.next().key;
         }
     }
 }
