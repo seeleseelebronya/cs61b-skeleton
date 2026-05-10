@@ -10,8 +10,8 @@ import java.util.*;
  *  @author seeleseelebronya
  */
 public class MyHashMap<K, V> implements Map61B<K, V> {
-    public static final int DEFAULT_INITIAL_SIZE = 16;
-    public static final double DEFAULT_LOAD_FACTOR = 0.75;
+    private static final int DEFAULT_INITIAL_SIZE = 16;
+    private static final double DEFAULT_LOAD_FACTOR = 0.75;
 
     /**
      * Protected helper class to store key/value pairs
