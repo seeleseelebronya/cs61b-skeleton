@@ -87,7 +87,7 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
      * OWN BUCKET DATA STRUCTURES WITH THE NEW OPERATOR!
      */
     protected Collection<Node> createBucket() {
-        return null;
+        return new HashSet<>();
     }
 
     /**
@@ -108,6 +108,15 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
     }
 
     /**
+     * Returns the position of the specified key.
+     * (The module of key's hash code).
+     */
+    private int position(K key) {
+        int length = buckets.length;
+        return (key.hashCode() % length + length) % length;
+    }
+
+    /**
      * Resize the buckets with the given capacity.
      * @param capacity The new size of buckets.
      */
@@ -123,30 +132,24 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
 
     /**
      * Put the specified node into the specified table (a.k.a. buckets).
-     * If the map previously contained a mapping for the key of the node,
-     * the old value is replaced.
      * @param node The specified node.
      * @param table The specified table.
      */
     private void put(Node node, Collection<Node>[] table) {
-        int position = node.key.hashCode() % table.length;
-        table[position].add(node);
+        table[position(node.key)].add(node);
     }
 
     /** Removes all of the mappings from this map. */
     @Override
     public void clear() {
-        for (int i = 0; i < buckets.length; i += 1) {
-            buckets[i] = null;
-        }
+        buckets = createTable(buckets.length);
         size = 0;
     }
 
     /** Returns true if this map contains a mapping for the specified key. */
     @Override
     public boolean containsKey(K key) {
-        int bucketIndex = key.hashCode() % buckets.length;
-        for (Node node : buckets[bucketIndex]) {
+        for (Node node : buckets[position(key)]) {
             if (node.key.equals(key)) {
                 return true;
             }
@@ -160,8 +163,7 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
      */
     @Override
     public V get(K key) {
-        int bucketIndex = key.hashCode() % buckets.length;
-        for (Node node : buckets[bucketIndex]) {
+        for (Node node : buckets[position(key)]) {
             if (node.key.equals(key)) {
                 return node.value;
             }
@@ -178,7 +180,8 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
     /**
      * Associates the specified value with the specified key in this map.
      * If the map previously contained a mapping for the key,
-     * the old value is replaced.
+     * the old value is replaced (the size will not be changed).
+     * After associates the mapping the size will be incremented by 1.
      * @param key The specified key.
      * @param value The specified value.
      */
@@ -188,8 +191,7 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
             resize(size * 2);
         }
 
-        int bucketIndex = key.hashCode() % buckets.length;
-        for (Node node : buckets[bucketIndex]) {
+        for (Node node : buckets[position(key)]) {
             if (node.key.equals(key)) {
                 node.value = value;
                 return;
@@ -198,6 +200,7 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
 
         Node newNode = createNode(key, value);
         put(newNode, buckets);
+        size++;
     }
 
     /** Returns a Set view of the keys contained in this map. */
@@ -254,10 +257,11 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
             }
 
             currentBucketIndex++;
-            if (currentBucketIndex > buckets.length) {
+            if (currentBucketIndex >= buckets.length) {
                 return false;
             }
 
+            nodeIterator = buckets[currentBucketIndex].iterator();
             return hasNext();
         }
 
