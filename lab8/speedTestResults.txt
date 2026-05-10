@@ -18,3 +18,15 @@ class hashmap.MyHashMapLLBuckets: 0.88 sec
 class hashmap.MyHashMapTSBuckets: 1.25 sec
 class hashmap.MyHashMapHSBuckets: 1.38 sec
 class hashmap.MyHashMapPQBuckets: 1.04 sec
+
+Questions:
+1. When would it be better to use a BSTMap/TreeMap instead of a HashMap?
+A: If we want to get the sorted items, we have to get all the items in HashMap
+   and sort them. But a BST/TreeMap support iterate for small to large.
+   If we want to use less memory, BST/TreeMap is a better choose.
+
+2. Would our hash table speed up if we were able to use a logarithmic search
+   over the TreeSet or a constant-time search over the HashSet?
+A: Theoretically, no. Because if the hash algorithm is good, the big O to get
+   an item in a bucket is O(1). However, if a bucket contains many nodes, using
+   those data structure might be better.
