@@ -1,0 +1,20 @@
+1. Random speed test
+L: 10
+# strings: 10000
+class hashmap.ULLMap: 0.30 sec
+class hashmap.MyHashMap: 0.01 sec
+Java's Built-in HashMap: 0.00 sec
+
+2. Ordered speed test
+# strings: 10000
+class hashmap.ULLMap: 0.37 sec
+class hashmap.MyHashMap: 0.02 sec
+Java's Built-in HashMap: 0.01 sec
+
+3. Bucket speed test
+# strings: 1000000
+class hashmap.MyHashMapALBuckets: 0.99 sec
+class hashmap.MyHashMapLLBuckets: 0.88 sec
+class hashmap.MyHashMapTSBuckets: 1.25 sec
+class hashmap.MyHashMapHSBuckets: 1.38 sec
+class hashmap.MyHashMapPQBuckets: 1.04 sec
