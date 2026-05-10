@@ -12,6 +12,8 @@ import java.util.Set;
  *  @author seeleseelebronya
  */
 public class MyHashMap<K, V> implements Map61B<K, V> {
+    public static final int DEFAULT_INITIAL_SIZE = 16;
+    public static final double DEFAULT_LOAD_FACTOR = 0.75;
 
     /**
      * Protected helper class to store key/value pairs
@@ -29,12 +31,21 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
 
     /* Instance Variables */
     private Collection<Node>[] buckets;
-    // You should probably define some more!
+    private int size;
+    private double loadFactor;
 
     /** Constructors */
-    public MyHashMap() { }
+    public MyHashMap() {
+        buckets = new Collection[DEFAULT_INITIAL_SIZE];
+        size = 0;
+        loadFactor = DEFAULT_LOAD_FACTOR;
+    }
 
-    public MyHashMap(int initialSize) { }
+    public MyHashMap(int initialSize) {
+        buckets = new Collection[initialSize];
+        size = 0;
+        loadFactor = DEFAULT_LOAD_FACTOR;
+    }
 
     /**
      * MyHashMap constructor that creates a backing array of initialSize.
@@ -43,7 +54,11 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
      * @param initialSize initial size of backing array
      * @param maxLoad maximum load factor
      */
-    public MyHashMap(int initialSize, double maxLoad) { }
+    public MyHashMap(int initialSize, double maxLoad) {
+        buckets = new Collection[initialSize];
+        size = 0;
+        loadFactor = maxLoad;
+    }
 
     /**
      * Returns a new node to be placed in a hash table bucket
@@ -111,7 +126,7 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
     /** Returns the number of key-value mappings in this map. */
     @Override
     public int size() {
-        return 0;
+        return size;
     }
 
     /**
@@ -156,10 +171,10 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
 
     @Override
     public Iterator<K> iterator() {
-        return null;
+        return new MyHashMapIterator();
     }
 
-    private class MyHashMapIterator implements Iterator<K> {
+    protected class MyHashMapIterator implements Iterator<K> {
         @Override
         public boolean hasNext() {
             return false;
