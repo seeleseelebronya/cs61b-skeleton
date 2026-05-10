@@ -216,11 +216,19 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
     /**
      * Removes the mapping for the specified key from this map if present.
      * @param key The specified key.
-     * @return The specified value of the key.
+     * @return The specified value of the key or null if the key is not
+     * matched.
      */
     @Override
     public V remove(K key) {
-        throw new UnsupportedOperationException();
+        for (Node node : buckets[position(key)]) {
+            if (node.key.equals(key)) {
+                V value = node.value;
+                buckets[position(key)].remove(node);
+                return value;
+            }
+        }
+        return null;
     }
 
     /**
@@ -228,11 +236,21 @@ public class MyHashMap<K, V> implements Map61B<K, V> {
      * the specified value.
      * @param key The specified key.
      * @param value The specified value.
-     * @return The specified value of the key.
+     * @return The specified value of the key or null if the key is not
+     * contained or the key is not currently mapped to the specified value.
      */
     @Override
     public V remove(K key, V value) {
-        throw new UnsupportedOperationException();
+        for (Node node : buckets[position(key)]) {
+            if (node.key.equals(key)) {
+                if (!node.value.equals(value)) {
+                    break;
+                }
+                buckets[position(key)].remove(node);
+                return value;
+            }
+        }
+        return null;
     }
 
     @Override
