@@ -1,7 +1,7 @@
 package gitlet;
 
 /** Driver class for Gitlet, a subset of the Git version-control system.
- *  @author TODO
+ *  @author seeleseelebronya
  */
 public class Main {
 
@@ -10,7 +10,13 @@ public class Main {
      */
     public static void main(String[] args) {
         // TODO: what if args is empty?
-        String firstArg = args[0];
+        String firstArg = null;
+        try {
+            firstArg = args[0];
+        } catch (IndexOutOfBoundsException e) {
+            System.out.println("Please enter a command.");
+            System.exit(0);
+        }
         switch(firstArg) {
             case "init":
                 // TODO: handle the `init` command
@@ -19,6 +25,10 @@ public class Main {
                 // TODO: handle the `add [filename]` command
                 break;
             // TODO: FILL THE REST IN
+            default:
+                System.out.println("No command with that name exists.");
+                System.exit(0);
+                break;
         }
     }
 }
