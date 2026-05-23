@@ -42,7 +42,9 @@ written into the file in Java's file manipulation.
 folder stores the commits of this repository.
 2. `private String message` The message of this commit.
 3. `private ZonedDateTime date` The timestamp when commit created.
-4. `private String[] hashOfParent` The hash code of the parent commit of this
+4. `private HashMap<String, String> trackedFiles` The mapping of file names
+   (key) and file contents (value). 
+5. `private String[] hashOfParent` The hash code of the parent commit of this
    commit. Because a commit can be a merge of two parents, this instance
    variable is a list.
 
