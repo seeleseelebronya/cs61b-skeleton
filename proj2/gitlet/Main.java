@@ -6,29 +6,63 @@ package gitlet;
 public class Main {
 
     /** Usage: java gitlet.Main ARGS, where ARGS contains
-     *  <COMMAND> <OPERAND1> <OPERAND2> ... 
+     *  {@code <COMMAND> <OPERAND1> <OPERAND2> ...}
      */
     public static void main(String[] args) {
-        // TODO: what if args is empty?
-        String firstArg = null;
-        try {
-            firstArg = args[0];
-        } catch (IndexOutOfBoundsException e) {
+        if (args.length == 0) {
             System.out.println("Please enter a command.");
             System.exit(0);
         }
-        switch(firstArg) {
+        switch(args[0]) {
             case "init":
                 // TODO: handle the `init` command
+                validateArgNum(args, new int[]{1});
+                Repository.init();
                 break;
             case "add":
-                // TODO: handle the `add [filename]` command
+                validateArgNum(args, new int[]{2});
+                checkInitialized();
+                Repository.add(args[1]);
+                break;
+            case "commit":
+                validateArgNum(args, new int[]{2});
+                checkInitialized();
+                Repository.commit(args[1]);
                 break;
             // TODO: FILL THE REST IN
             default:
                 System.out.println("No command with that name exists.");
                 System.exit(0);
                 break;
+        }
+    }
+
+    /**
+     * Checks if the number of args is valid. If not valid, an error message
+     * "{@code Incorrect operands.}" will be printed and THE PROGRAM WILL EXIT.
+     *
+     * @param args The arguments of this program.
+     * @param validNumbers The expected numbers of args.
+     */
+    private static void validateArgNum(String[] args, int[] validNumbers) {
+        for (int number : validNumbers) {
+            if (number == args.length) {
+                return;
+            }
+        }
+        System.out.println("Incorrect operands.");
+        System.exit(0);
+    }
+
+    /**
+     * Checks if the repository is initialized. If the repo is not initialized,
+     * an error message "{@code Not in an initialized Gitlet directory.}" will
+     * be printed and THE PROGRAM WILL EXIT.
+     */
+    private static void checkInitialized() {
+        if (!Repository.isInitialized()) {
+            System.out.println("Not in an initialized Gitlet directory.");
+            System.exit(0);
         }
     }
 }

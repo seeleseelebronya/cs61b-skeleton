@@ -18,21 +18,20 @@ This class defers all object specific logic to other classes, such as `Commit`.
 1. `static final File CWD = new File(System.getProperty("user.dir"))` The
    current working directory. Other classes in the package may use this filed.
    It's useful for the other `File` objects we need to use.
-2. `static final File GITLET_FLODER = Utils.join(CWD, ".gitlet")` The hidden
+2. `static final File GITLET_DIR = Utils.join(CWD, ".gitlet")` The hidden
    folder where the state of repository will be stored, including `Blob`s,
    `Tree`s and `Commit`s. It is also package private as other classes will use
    it to store their state.
-3. `static final File OBJECTS_FOLDER = Utils.join(GITLET_FOLDER, "objects")`
+3. `static final File OBJECTS_DIR = Utils.join(GITLET_DIR, "objects")`
    The `File` object corresponds to the directory containing all the serialized
    `blob`s and `commit`s.
-4. `static final File REFS_FOLDER = Utils.join(GITLET_FOLDER, "refs")` The
+4. `static final File REFS_DIR = Utils.join(GITLET_DIR, "refs")` The
    `File` object corresponds to the directory containing all the references,
    including `head`s.
-5. `static final File HEADS_FOLDER = Utils.join(REFS_FOLDER, "heads")` The
+5. `static final File HEADS_DIR = Utils.join(REFS_DIR, "heads")` The
    `File` object corresponds to the directory containing all the `head`s.
-6. `static final File HEAD = Utils.join(GITLET_FOLDER, "HEAD")` The `File`
-   object corresponds to the `HEAD` file, which contains the name of current
-   branch.
+6. `static File head = Utils.join(GITLET_DIR, "HEAD")` The `File` object 
+   corresponds to the `HEAD` file, which contains the name of current branch.
 
 ### Commit
 

@@ -9,21 +9,169 @@ import static gitlet.Utils.*;
  *  TODO: It's a good idea to give a description here of what else this Class
  *  does at a high level.
  *
- *  @author TODO
+ *  @author seeleseelebronya
  */
 public class Repository {
-    /**
-     * TODO: add instance variables here.
-     *
-     * List all instance variables of the Repository class here with a useful
-     * comment above them describing what that variable represents and how that
-     * variable is used. We've provided two examples for you.
-     */
+    /** The default branch name of repo when running {@code init} command. */
+    private static final String INITIAL_HEAD_NAME = "master";
 
     /** The current working directory. */
-    public static final File CWD = new File(System.getProperty("user.dir"));
-    /** The .gitlet directory. */
-    public static final File GITLET_DIR = join(CWD, ".gitlet");
+    static final File CWD = new File(System.getProperty("user.dir"));
 
-    /* TODO: fill in the rest of this class. */
+    /** The .gitlet directory. */
+    static final File GITLET_DIR = join(CWD, ".gitlet");
+
+    /** The objects' directory. */
+    static final File OBJECT_DIR = join(GITLET_DIR, "objects");
+
+    /** The references' directory. */
+    static final File REFS_DIR = join(GITLET_DIR, "refs");
+
+    /** The heads directory. */
+    static final File HEADS_DIR = join(REFS_DIR, "heads");
+
+    /** The current head of this repository. */
+    static final File HEAD = join(GITLET_DIR, "HEAD");
+
+    /** The file stores the information of files in staging area. */
+    static final File INDEX = join(Repository.GITLET_DIR, "index");
+
+    /**
+     * Returns the current branch name of this repo. Assume the {@code HEAD}
+     * does exist.
+     */
+    public static String currentBranchName() {
+        return readContentsAsString(HEAD);
+    }
+
+    /** Returns the file that references to the current commit of this repo. */
+    public static File currentCommit() {
+        return join(HEADS_DIR, currentBranchName());
+    }
+
+    /**
+     * Returns {@code false} if the repo is not initialized (the {@code gitlet}
+     * file is not exist), else {@code true}.
+     */
+    public static boolean isInitialized() {
+        return GITLET_DIR.exists();
+    }
+
+    /**
+     * Initialize the repository. If the {@code .gitlet} folder is already
+     * exist, an error message will be printed and nothing in {@code .gitlet}
+     * will be changed.
+     */
+    public static void init() {
+        if (isInitialized()) {
+            System.out.println("A Gitlet version-control system already exists in the current directory.");
+            return;
+        }
+
+        makeNecessaryDirs();
+        createNewBranch(INITIAL_HEAD_NAME);
+        writeObject(INDEX, new StagingArea());
+    }
+
+    /**
+     * Adds the specified file to the staging area. If the file is not exist,
+     * The method will print an error message "{@code File does not exist}"
+     * and return. If the file is in the current commit and not changed, the
+     * method will do nothing and return. Assume that the {@code INDEX} file
+     * is already exist.
+     *
+     * @param filename The file that will be added.
+     */
+    public static void add(String filename) {
+        StagingArea stagingArea = readObject(INDEX, StagingArea.class);
+        try {
+            stagingArea.add(filename);
+        } catch (GitletException e) {
+            System.out.println("File does not exist.");
+        }
+    }
+
+    /**
+     * Creates a new {@code Commit} base on the current commit. Assume the
+     * current commit is already exist. Adds the new tracked files and removes
+     * the untracked files in the staging area. The parent of the new commit
+     * will be the current commit. After creating the new commit, the current
+     * commit will be set to the new commit.
+     *
+     * @param message The message of the commit.
+     */
+    public static void commit(String message) {
+        if (message.isEmpty()) {
+            System.out.println("Please enter a commit message.");
+            return;
+        }
+
+        StagingArea s = readObject(INDEX, StagingArea.class);
+        if (!s.hasChanges()) {
+            System.out.println("No changes added to the commit.");
+            return;
+        }
+
+        Commit newCommit = new Commit(message, s.getAddedFiles(),
+                s.getUntrackedFiles(), readContentsAsString(currentCommit()));
+        writeObject(join(OBJECT_DIR, sha1((Object) serialize(newCommit))),
+                newCommit);
+        writeObject(currentCommit(), newCommit);
+
+        s.clean();
+        writeObject(INDEX, s);
+    }
+
+    // ======================== private methods ========================
+
+    /** Makes new directories that needed to initialize the repo. */
+    private static void makeNecessaryDirs() {
+        GITLET_DIR.mkdir();
+        OBJECT_DIR.mkdir();
+        HEADS_DIR.mkdirs();
+    }
+
+    /**
+     * Switch current branch to the given branch. If the branch name is not
+     * exist, a {@code GitletException} will be thrown.
+     *
+     * @param branchName The name of branch.
+     */
+    private static void setCurrentBranch(String branchName) {
+        File branch = join(HEADS_DIR, branchName);
+        if (!branch.exists()) {
+            throw new GitletException("The branch doesn't exist.");
+        }
+        writeContents(HEAD, INITIAL_HEAD_NAME);
+    }
+
+    /**
+     * Create a new branch, which's head reference to the current head. If the
+     * branch {@code branchName} does already exist, a new {@code
+     * GitletException} will be thrown. The head of new branch will be the
+     * reference to the current commit. If the {@code HEAD} file does not exist,
+     * an initial commit will be created, and it will serve as the current
+     * commit.
+     *
+     * @param branchName The name of the new branch.
+     */
+    private static void createNewBranch(String branchName) {
+        File newHead = join(HEADS_DIR, branchName);
+        if (newHead.exists()) {
+            throw new GitletException("The branch does already exist.");
+        }
+
+        String hashOfCurrentCommit;
+        if (!HEAD.exists()) {
+            Commit initialCommit = new Commit();
+            hashOfCurrentCommit = sha1((Object) serialize(initialCommit));
+            writeObject(join(OBJECT_DIR, hashOfCurrentCommit), initialCommit);
+        } else {
+            hashOfCurrentCommit = readContentsAsString(
+                    join(HEADS_DIR, currentBranchName()));
+        }
+
+        writeContents(newHead, hashOfCurrentCommit);
+        setCurrentBranch(branchName);
+    }
 }
