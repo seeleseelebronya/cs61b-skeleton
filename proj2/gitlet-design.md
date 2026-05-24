@@ -33,11 +33,6 @@ This class defers all object specific logic to other classes, such as `Commit`.
 6. `static final File HEAD = Utils.join(GITLET_FOLDER, "HEAD")` The `File`
    object corresponds to the `HEAD` file, which contains the name of current
    branch.
-7. `static final File INDEX = Utils.join(GITLET_FOLDER, "index")` The `File`
-   object corresponds to the `index` file, which contains the hashes of files
-   in staging area.
-8. `String[] hashOfStagedFiles` The references to all the files in the staging
-   area. It reads/writes from/to the `index` file.
 
 ### Commit
 
@@ -50,12 +45,27 @@ written into the file in Java's file manipulation.
 #### Fields
 
 1. `private String message` The message of this commit.
-2. `private ZonedDateTime date` The timestamp when commit created.
+2. `private Instant timestamp` The timestamp when commit created.
 3. `private TreeMap<String, String> trackedFiles` The mapping of file names
    (key) and file contents (value).
 4. `private String[] hashOfParent` The hash code of the parent commit of this
    commit. Because a commit can be a merge of two parents, this instance
    variable is a list.
+
+### StagingArea
+
+#### Fields
+
+1. `static final File INDEX = Utils.join(GITLET_FOLDER, "index")` The `File`
+   object corresponds to the `index` file, which contains the hashes of files
+   in staging area.
+2. `private Node[] addedFiles` The `Node` objects contain added files.
+3. `private Node[] untrackedFiles` The `Node` objects contain untracked files.
+
+> `Node` is a subclass in `StagingArea`, which's fields are as follows:
+> 
+> 1. `String name` The name of the file.
+> 2. `String hash` The hash of the content of the file.
 
 ## Algorithms
 
@@ -104,8 +114,24 @@ it will:
 
 When the `add [file name]` command is used, we will do:
 
-1. If the `.gitlet` _doesn't_ exist, the program will exit.
+1. If the `.gitlet` folder _doesn't_ exist, the program will exit.
 2. If the file _doesn't_ exist, the program will print out an error message (
    `File does not exist`) and exit.
 3. A `blob` contains the content of file will be created in `.gitlet/objects`.
 4. The reference of the `blob` in step 3 will be added to the `index` file.
+
+When the `commit [message]` command is used, we will do:
+
+1. If the `.gitlet` folder _doesn't_ exist, the program will exit.
+2. If there is no `[message]`, the program will print out an error message
+   (`Please enter a commit message.`) and exit.
+3. The references in `index` file will be load.
+4. If there is no reference in staging area, the program will print out an error
+   message (`No changes added to the commit.`) and exit.
+5. The latest `commit` will be load.
+6. Create a new `commit`, which's `message` is `[message]`, `timestemp` is when
+   the command is used, `trackedFiles` is a copy of the `trackedFiles` of the
+   latest `commit`, `hashOfParent` is the hash of the latest `commit`.
+7. Adds the `addedFiles` to the `trackedFiles` of the new `commit`.
+8. Removes the `untrackedFiles` in the `trackedFiles` of the new `commit`.
+9. Let the current `header` reference to the new `commit`.
