@@ -48,7 +48,7 @@ written into the file in Java's file manipulation.
 2. `private Instant timestamp` The timestamp when commit created.
 3. `private TreeMap<String, String> trackedFiles` The mapping of file names
    (key) and file contents (value).
-4. `private String[] hashOfParent` The hash code of the parent commit of this
+4. `private String[] hashOfParents` The hash code of the parents commit of this
    commit. Because a commit can be a merge of two parents, this instance
    variable is a list.
 
@@ -59,8 +59,9 @@ written into the file in Java's file manipulation.
 1. `static final File INDEX = Utils.join(GITLET_FOLDER, "index")` The `File`
    object corresponds to the `index` file, which contains the hashes of files
    in staging area.
-2. `private Node[] addedFiles` The `Node` objects contain added files.
-3. `private Node[] untrackedFiles` The `Node` objects contain untracked files.
+2. `private TreeSet<Node> addedFiles` The `Node` objects contain added files.
+3. `private TreeSet<Node> untrackedFiles` The `Node` objects contain untracked
+   files.
 
 > `Node` is a subclass in `StagingArea`, which's fields are as follows:
 > 
@@ -117,8 +118,10 @@ When the `add [file name]` command is used, we will do:
 1. If the `.gitlet` folder _doesn't_ exist, the program will exit.
 2. If the file _doesn't_ exist, the program will print out an error message (
    `File does not exist`) and exit.
-3. A `blob` contains the content of file will be created in `.gitlet/objects`.
-4. The reference of the `blob` in step 3 will be added to the `index` file.
+3. If the file is already exist in the current commit and the content is not
+   changed, the program will exit.
+4. A `blob` contains the content of file will be created in `.gitlet/objects`.
+5. The reference of the `blob` in step 3 will be added to the `index` file.
 
 When the `commit [message]` command is used, we will do:
 
@@ -135,3 +138,4 @@ When the `commit [message]` command is used, we will do:
 7. Adds the `addedFiles` to the `trackedFiles` of the new `commit`.
 8. Removes the `untrackedFiles` in the `trackedFiles` of the new `commit`.
 9. Let the current `header` reference to the new `commit`.
+10. Clears the `addedFiles` and `untrackedFiles` in `StagingArea`.
