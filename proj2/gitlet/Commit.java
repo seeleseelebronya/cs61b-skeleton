@@ -3,6 +3,8 @@ package gitlet;
 
 import java.io.Serializable;
 import java.time.Instant;
+import java.time.ZoneId;
+import java.time.format.DateTimeFormatter;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
@@ -57,6 +59,27 @@ public class Commit implements Serializable {
         }
         this.addTrackedFiles(newTrackedFiles);
         this.StopTrackingFiles(stagedForRemoval);
+    }
+
+    @Override
+    public String toString() {
+        String commitId = sha1((Object) serialize(this));
+
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern(
+                "E MMM d HH:mm:ss yyyy Z").withZone(ZoneId.systemDefault());
+        String date = formatter.format(_timestamp);
+
+        return String.format(
+                "===\n" +
+                "commit %s\n" +
+                "Date: %s\n" +
+                "%s\n",
+                commitId, date, _message);
+    }
+
+    /** Returns the hash of the parent commits of this commit. */
+    public String[] getParents() {
+        return _hashOfParents;
     }
 
     /**

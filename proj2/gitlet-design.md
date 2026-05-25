@@ -125,6 +125,9 @@ set is a reference to a file in the current `Commit`.
    thrown. The head of new branch will be the reference to the current commit. 
    *If the `HEAD` file does not exist, an initial commit will be created, and
    it will serve as the current commit.*
+6. `private static void printLogs(String hashOfCommit)` This method is used to
+   print the current commit and it's first parent recursively. Assume that
+   the given commit does exist.
 
 #### Methods handle commands
 
@@ -148,7 +151,7 @@ set is a reference to a file in the current `Commit`.
     * Clean and write back the staging area.
 4. `public static void rm(String filename)` The method to handle `rm` command.
    It will do:
-    * Reads the staging area (Assume it does exist).
+    * Read the staging area (Assume it does exist).
     * Check if the file is in `addedFiles` in staging area. If is, remove the
       file from `addedFiles`, writing back staging area and **RETURN**.
     * Read the current commit.
@@ -156,6 +159,10 @@ set is a reference to a file in the current `Commit`.
       `stagedForRemoval` in staging area, writing back staging area and
       **RETURN**.
     * Print the error message `No reason to remove the file`.
+5. `public static void log()` The method to handle `log` command. It will do:
+    * Read the current head.
+    * Call the helper method `printLogs(headCurrent)` to print the commits
+      recursively.
 
 ### Commit
 

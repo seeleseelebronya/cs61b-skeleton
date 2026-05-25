@@ -33,6 +33,11 @@ public class Main {
                 checkInitialized();
                 Repository.rm(args[1]);
                 break;
+            case "log":
+                validateArgNum(args, new int[]{1});
+                checkInitialized();
+                Repository.log();
+                break;
             // TODO: FILL THE REST IN
             default:
                 System.out.println("No command with that name exists.");

@@ -125,10 +125,12 @@ public class Repository {
         }
 
         Commit newCommit = new Commit(message, s.getAddedFiles(),
-                s.getStagedForRemoval(), readContentsAsString(currentCommit()));
-        writeObject(join(OBJECT_DIR, sha1((Object) serialize(newCommit))),
-                newCommit);
-        writeObject(currentCommit(), newCommit);
+                s.getStagedForRemoval(),
+                readContentsAsString(currentCommit()));
+        String hashOfNewCommit = sha1((Object) serialize(newCommit));
+        writeObject(join(OBJECT_DIR, hashOfNewCommit), newCommit);
+
+        writeContents(join(HEADS_DIR, currentBranchName()), hashOfNewCommit);
 
         s.clean();
         writeObject(INDEX, s);
@@ -138,6 +140,8 @@ public class Repository {
      * Untracks the file or undo {@code add} command with the added file.
      * If the file is neither staged nor tracked by the head commit, an error
      * message will be printed.
+     *
+     * @param filename The name of the file.
      */
     public static void rm(String filename) {
         StagingArea s = readObject(INDEX, StagingArea.class);
@@ -154,6 +158,17 @@ public class Repository {
         }
 
         System.out.println("No reason to remove the file.");
+    }
+
+    /**
+     * Starting at the current head commit, display information about each
+     * commit backwards along the commit tree until the initial commit,
+     * following the first parent commit links, ignoring any second parents
+     * found in merge commits.
+     */
+    public static void log() {
+        String hashOfCurrentCommit = readContentsAsString(currentCommit());
+        printLogs(hashOfCurrentCommit);
     }
 
     // ======================== private methods ========================
@@ -207,5 +222,26 @@ public class Repository {
 
         writeContents(newHead, hashOfCurrentCommit);
         setCurrentBranch(branchName);
+    }
+
+    /**
+     * Prints out the specified commit. If the parents of the specified commit
+     * is not {@code null}, call itself to print the parent commit of this
+     * commit recursively. If the specified commit has more than 1 parent
+     * commits, the first parent commit will be printed. Assume that the
+     * specified commit does exist.
+     *
+     * @param hashOfCommit The hash of the specified commit.
+     */
+    private static void printLogs(String hashOfCommit) {
+        Commit c = readObject(join(OBJECT_DIR, hashOfCommit), Commit.class);
+        System.out.println(c.toString());
+
+        String[] parents = c.getParents();
+        if (parents == null) {
+            return;
+        }
+
+        printLogs(parents[0]);
     }
 }
