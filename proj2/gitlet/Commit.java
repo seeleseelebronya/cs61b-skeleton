@@ -8,11 +8,18 @@ import java.util.TreeSet;
 
 import static gitlet.Utils.*;
 
-/** Represents a gitlet commit object.
- *  TODO: It's a good idea to give a description here of what else this Class
- *  does at a high level.
+/**
+ * Represents a gitlet commit object.
  *
- *  @author seeleseelebronya
+ * <p>
+ * A commit is a combination of a message, the timestamp and the references to
+ * objects (files), including the name of file and the hash code of it's content.
+ * It also contains the hash code of it's parent (commit). I use hash code
+ * instead of references because the object that the reference correspond to
+ * will be also written into the file in Java's file manipulation.
+ * </p>
+ *
+ * @author seeleseelebronya
  */
 public class Commit implements Serializable {
     /** The message of this Commit. */
@@ -37,7 +44,7 @@ public class Commit implements Serializable {
 
     /** Create a new commit based on only a single parent commit. */
     public Commit(String message, TreeMap<String, String> newTrackedFiles,
-            TreeSet<String> untrackedFiles, String hashOfParent) {
+            TreeSet<String> stagedForRemoval, String hashOfParent) {
         _hashOfParents = new String[]{hashOfParent};
         _message = message;
         _timestamp = Instant.now();
@@ -49,15 +56,16 @@ public class Commit implements Serializable {
             _trackedFiles = new TreeMap<>();
         }
         this.addTrackedFiles(newTrackedFiles);
-        this.untrackFiles(untrackedFiles);
+        this.StopTrackingFiles(stagedForRemoval);
     }
 
     /**
      * Adds all the files in the given {@code trackedFiles} to this commit.
+     * If the {@code tracked Files} is {@code null}, nothing will be changed.
      *
      * @param trackedFiles The new files will be tracked in this commit.
      */
-    public void addTrackedFiles(TreeMap<String, String> trackedFiles) {
+    private void addTrackedFiles(TreeMap<String, String> trackedFiles) {
         if (trackedFiles == null) {
             return;
         }
@@ -65,15 +73,17 @@ public class Commit implements Serializable {
     }
 
     /**
-     * Removes all the files in the given {@code trackedFiles} from this commit.
+     * Removes all the files in the given {@code stagedFroRemoval} from this
+     * commit.
+     * If the {@code stagedFroRemoval} is {@code null}, nothing will be changed.
      *
-     * @param untrackedFiles The files to be untracked in this commit.
+     * @param stagedFroRemoval The files to be untracked in this commit.
      */
-    public void untrackFiles(TreeSet<String> untrackedFiles) {
-        if (untrackedFiles == null) {
+    private void StopTrackingFiles(TreeSet<String> stagedFroRemoval) {
+        if (stagedFroRemoval == null) {
             return;
         }
-        for (String filename : untrackedFiles) {
+        for (String filename : stagedFroRemoval) {
             _trackedFiles.remove(filename);
         }
     }

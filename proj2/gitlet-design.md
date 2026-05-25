@@ -4,6 +4,22 @@
 
 ## Classes and Data Structures
 
+> The `TreeMap`/`TreeSet` instead of `HashMap`/`HashSet` is used in data
+> structure in this project because the order of things in a `HashMap`/
+> `HashSet` is *not* deterministic. So I just simply choose the `Tree`
+> collections to avoid potential problems in serializing and deserializing.
+
+### Main
+
+This is the entry point to our program. It checks whether the repository is
+initialized and validates the first argument and the number of arguments.
+The main processes of this program are in the `Repository` class.
+
+#### Fields
+
+There is no fields in this class since the main processes of this program are
+in the `Repository` class.
+
 ### Repository
 
 This is where the main logic of the program will live. This file will handle
@@ -30,8 +46,11 @@ This class defers all object specific logic to other classes, such as `Commit`.
    including `head`s.
 5. `static final File HEADS_DIR = Utils.join(REFS_DIR, "heads")` The
    `File` object corresponds to the directory containing all the `head`s.
-6. `static File head = Utils.join(GITLET_DIR, "HEAD")` The `File` object 
+6. `static File HEAD = Utils.join(GITLET_DIR, "HEAD")` The `File` object
    corresponds to the `HEAD` file, which contains the name of current branch.
+7. `static final File INDEX = Utils.join(GITLET_FOLDER, "index")` The `File`
+   object corresponds to the `index` file, which contains the hashes of files
+   in staging area.
 
 ### Commit
 
@@ -53,21 +72,99 @@ written into the file in Java's file manipulation.
 
 ### StagingArea
 
+This class represent to the repository's staging area, which stores the added
+files and files will be untracked in the new commit. The information of staging
+area is read/write from/to the `INDEX` file in `Repository` class. A `TreeMap` 
+is used to store the added files, including its name and hash of its content.
+So if user `add`s the same file, the `TreeMap` will deal with it automatically.
+A `TreeSet` is used to store the names of untracked files. Each name in this 
+set is a reference to a file in the current `Commit`.
+
 #### Fields
 
-1. `static final File INDEX = Utils.join(GITLET_FOLDER, "index")` The `File`
-   object corresponds to the `index` file, which contains the hashes of files
-   in staging area.
-2. `private TreeSet<Node> addedFiles` The `Node` objects contain added files.
-3. `private TreeSet<Node> untrackedFiles` The `Node` objects contain untracked
-   files.
-
-> `Node` is a subclass in `StagingArea`, which's fields are as follows:
-> 
-> 1. `String name` The name of the file.
-> 2. `String hash` The hash of the content of the file.
+1. `private TreeMap<String, String> addedFiles` The map contains added files'
+   name and the hash of it's content. The files in it will be added to the new
+   commit.
+2. `private TreeSet<String> stagedForRemoval` The Map contains the name of
+   files that tracked by the current commit but will be untracked in the new
+   commit.
 
 ## Algorithms
+
+### Main
+
+1. `public static void main(String[] args)` This is the enter point of this
+   program. It checks if the repository is initialized (if needed) and validate
+   the first arg and the number of args then call a method in `Repository` to
+   deal with the commands.
+2. `private static void validateArgNum(String[] args, int[] validNumbers)`
+   This method checks if the number of arguments is in `validNumbers`. If not,
+   the method will call `System.exit()` (i.e. **THE PROGRAM WILL EXIT**).
+3. `private static void checkInitialized()` This method checks whether the repo
+   is initialized. If not, the method will call `System.exit()`
+   (i.e. **THE PROGRAM WILL EXIT**). It is used in commands that need the
+   initialization of the repo. For `init` command, `Repository.init` should
+   check it itself.
+
+### Repository
+
+1. `public static String currentBranchName()` This method is used to get the
+   name of current branch. It **assumes that the current branch does exist**
+   (i.e. the repository is initialized).
+2. `public static File currentCommit()` This method returns the file which
+   references to the current commit. It **assumes that the current commit does
+   exist**.
+3. `public static boolean isInitialized()` Checks if the repo is initialized.
+   We propose that the repo is initialized iff the `.gitlet` folder does exist.
+4. `private static void setCurrentBranch(String branchName)` This method switch
+   current branch to the given branch. If the branch name is not exist, a 
+   `GitletException` will be thrown.
+5. `private static void createNewBranch(String branchName)` This method is used
+   to create a new branch, which's head reference to the current head. If the
+   branch `branchName` does already exist, a new `GitletException` will be
+   thrown. The head of new branch will be the reference to the current commit. 
+   *If the `HEAD` file does not exist, an initial commit will be created, and
+   it will serve as the current commit.*
+
+#### Methods handle commands
+
+1. `static void init()` The method to handle the `init` command. It will do:
+    * Checks if the repository is initialized.
+    * Makes directories like `.gitlet`.
+    * Creates the initial branch `master` and the initial commit.
+    * Creates the staging area.
+2. `public static void add(String filename)` The method to handle `add`
+   command. It will do:
+    * Reads the staging area (Assume it does exist).
+    * Try to add the given file to the staging area. If the file does not exist,
+      it will print `File does not exist`.
+3. `public static void commit(String message)` The method to handle `commit`
+   command. It will do:
+    * Checks if the message is empty.
+    * Reads the staging area (Assume it does exist).
+    * Checks if there is any change in staging area.
+    * Creates and set a new commit.
+    * Cleans and writes back the staging area.
+4. TODO
+
+### Commit
+
+#### Constructors
+
+1. `public Commit()` The initial commit constructor, which create a commit with
+   no files and the timestamp is `00:00:00 UTC, Thursday, 1 January 1970`.
+2. `public Commit(String message, TreeMap<String, String> newTrackedFiles,
+            TreeSet<String> stagedForRemoval, String hashOfParent)` Create a new
+   commit based on the current commit with given `message`, files to be added or
+   removed in the new commit. If `newTrackedFiles`/`stagedForRemoval` is `null`,
+   nothing will be added/removed.
+
+### Staging area
+
+1. `public void add(String filename)` Adds the given files to the `addedFiles`
+   in staging area. If the file does not exist, a `GitletException` will be
+   thrown.
+2. `public void remove(String filename)` TODO
 
 ## Persistence
 
@@ -78,7 +175,7 @@ CWD                             <==== Whatever the current working directory is.
 └── .gitlet                     <==== All persistant data is stored within here.
     ├── index                   <==== Stores the references to the blobs in the
     │                                 staging area.
-    ├── HEAD                    <==== Stores the directory of the current head.
+    ├── HEAD                    <==== Stores the name of the current head.
     ├── refs                    <==== The references in the repository,
     │   │                             including heads.
     │   └── heads               <==== The heads in this repository.
@@ -94,47 +191,37 @@ CWD                             <==== Whatever the current working directory is.
         └── ...
 ```
 
-The `Repository` will set up all persistence. When the `init` command is used,
-it will:
+### Initialize
 
-1. If the `.gitlet` folder _does_ exist, the program will print out an error
-   message (`A Gitlet version-control system already exists in the current
-   directory.`) and exit.
-2. If the `.gitlet` folder _doesn't_ exist, the program will follow steps as
-   below.
-3. Create the `.gitlet` folder.
-4. Create the `.gitlet/objects` folder.
-5. Create the `.gitlet/refs` folder.
-6. Create the `.gitlet/refs/heads` folder.
-7. Create a commit contains no files in `.gitlet/object`, which's message will
-   be `initial commit` and the timestamp will be 00:00:00 UTC, Thursday, 1,
-   January 1970.
-8. Create the `master` file stores the reference (hash) of the initial commit.
-9. Create the `HEAD` file in `.gitlet`. The content in `Head` will be `master`.
+When initializing the repository, all the directories in the directory 
+structure will be created. An initial commit will be stored in the `objects`
+folder. The default head (branch) `master` will be created in `heads` folder.
+The `master` head reference to the initial commit. The `HEAD` file stores
+the current branch (which is `master`) will be created. The staging area will be
+created and stored in `index` file.
 
-When the `add [file name]` command is used, we will do:
+### Tracking Files in Staging Area
+When a file that will be added to the new commit added to the staging area. The
+staging area will store the file's name and hash of it's content, then write the
+content of file to a new file in `objects/` with the hash as name.
 
-1. If the `.gitlet` folder _doesn't_ exist, the program will exit.
-2. If the file _doesn't_ exist, the program will print out an error message (
-   `File does not exist`) and exit.
-3. If the file is already exist in the current commit and the content is not
-   changed, the program will exit.
-4. A `blob` contains the content of file will be created in `.gitlet/objects`.
-5. The reference of the `blob` in step 3 will be added to the `index` file.
+### Unracking Files in Staging Area
+When a tracked file will be untracked in the new commit, it will be added to the
+`stagedForRemoval` set. When the new commit created, the files in the set will
+be removed in `trackedFiles` in the new `Commit`.
 
-When the `commit [message]` command is used, we will do:
+### Saving State
+Whenever a new Commit or Blob is created, it is serialized and written to the
+`objects/` directory with its SHA-1 hash as the filename. The current state of
+the staging area is serialized to the `index` file.
 
-1. If the `.gitlet` folder _doesn't_ exist, the program will exit.
-2. If there is no `[message]`, the program will print out an error message
-   (`Please enter a commit message.`) and exit.
-3. The references in `index` file will be load.
-4. If there is no reference in staging area, the program will print out an error
-   message (`No changes added to the commit.`) and exit.
-5. The latest `commit` will be load.
-6. Create a new `commit`, which's `message` is `[message]`, `timestemp` is when
-   the command is used, `trackedFiles` is a copy of the `trackedFiles` of the
-   latest `commit`, `hashOfParent` is the hash of the latest `commit`.
-7. Adds the `addedFiles` to the `trackedFiles` of the new `commit`.
-8. Removes the `untrackedFiles` in the `trackedFiles` of the new `commit`.
-9. Let the current `header` reference to the new `commit`.
-10. Clears the `addedFiles` and `untrackedFiles` in `StagingArea`.
+### Updating Pointers
+When a commit is successfully made, we write the new commit's SHA-1 string into
+the current branch's file inside `refs/heads/`.
+
+### State Recovery
+When the program restarts (e.g., executing a log command), it first reads the
+`HEAD` file to know which branch we are on. Then it reads the corresponding file
+in `refs/heads/` to get the SHA-1 of the current commit. Finally, it uses this
+SHA-1 to deserialize the Commit object from the `objects/` directory, completely
+restoring the runtime state.

@@ -3,13 +3,20 @@ package gitlet;
 import java.io.File;
 import static gitlet.Utils.*;
 
-// TODO: any imports you need here
-
-/** Represents a gitlet repository.
- *  TODO: It's a good idea to give a description here of what else this Class
- *  does at a high level.
+/**
+ * Represents a gitlet repository.
  *
- *  @author seeleseelebronya
+ * <p>
+ * This is where the main logic of the program will live. This file will handle
+ * all of the command by reading/writing from/to the current file, setting up
+ * persistence, and additional error checking.
+ * This class will also create the {@code .gitlet} folder in CWD where we store
+ * the state of repo for persistence.
+ * This class defers all object specific logic to other classes, such as
+ * {@code Commit}.
+ * </p>
+ *
+ * @author seeleseelebronya
  */
 public class Repository {
     /** The default branch name of repo when running {@code init} command. */
@@ -44,7 +51,10 @@ public class Repository {
         return readContentsAsString(HEAD);
     }
 
-    /** Returns the file that references to the current commit of this repo. */
+    /**
+     * Returns the file that references to the current commit of this repo.
+     * Assume that the current commit does exist.
+     */
     public static File currentCommit() {
         return join(HEADS_DIR, currentBranchName());
     }
@@ -113,7 +123,7 @@ public class Repository {
         }
 
         Commit newCommit = new Commit(message, s.getAddedFiles(),
-                s.getUntrackedFiles(), readContentsAsString(currentCommit()));
+                s.getStagedForRemoval(), readContentsAsString(currentCommit()));
         writeObject(join(OBJECT_DIR, sha1((Object) serialize(newCommit))),
                 newCommit);
         writeObject(currentCommit(), newCommit);

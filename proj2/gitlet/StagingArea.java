@@ -7,13 +7,28 @@ import java.util.TreeSet;
 
 import static gitlet.Utils.*;
 
+/**
+ * Represent the staging area of the repository.
+ *
+ * <p>
+ * This class represent to the repository's staging area, which stores the added
+ * files and files will be untracked in the new commit. The information of
+ * staging area is read/write from/to the `INDEX` file in `Repository` class. A
+ * `TreeMap` is used to store the added files, including its name and hash of
+ * its content. So if user `add`s the same file, the `TreeMap` will deal with it
+ * automatically. A `TreeSet` is used to store the names of untracked files.
+ * Each name in this set is a reference to a file in the current `Commit`.
+ * </p>
+ *
+ * @author seeleseelebronya
+ */
 public class StagingArea implements Serializable {
     private TreeMap<String, String> _addedFiles;
-    private TreeSet<String> _untrackedFiles;
+    private TreeSet<String> _stagedForRemoval;
 
     public StagingArea() {
         _addedFiles = new TreeMap<>();
-        _untrackedFiles = new TreeSet<>();
+        _stagedForRemoval = new TreeSet<>();
     }
 
     /** Returns the addedFiles in the staging area. */
@@ -21,14 +36,14 @@ public class StagingArea implements Serializable {
         return _addedFiles;
     }
 
-    /** Returns the untrackedFiles in the staging area. */
-    public TreeSet<String> getUntrackedFiles() {
-        return _untrackedFiles;
+    /** Returns the stagedForRemoval in the staging area. */
+    public TreeSet<String> getStagedForRemoval() {
+        return _stagedForRemoval;
     }
 
     /** Returns whether files have been staged */
     public boolean hasChanges() {
-        return _addedFiles != null || _untrackedFiles != null;
+        return _addedFiles != null || _stagedForRemoval != null;
     }
 
     /**
@@ -67,6 +82,6 @@ public class StagingArea implements Serializable {
     /** Clean the staging area. */
     public void clean() {
         _addedFiles = null;
-        _untrackedFiles = null;
+        _stagedForRemoval = null;
     }
 }
