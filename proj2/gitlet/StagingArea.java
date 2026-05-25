@@ -43,7 +43,7 @@ public class StagingArea implements Serializable {
 
     /** Returns whether files have been staged */
     public boolean hasChanges() {
-        return _addedFiles != null || _stagedForRemoval != null;
+        return !_addedFiles.isEmpty() || !_stagedForRemoval.isEmpty();
     }
 
     /**
@@ -71,12 +71,25 @@ public class StagingArea implements Serializable {
     }
 
     /**
-     * TODO
+     * Removes the given file from staging area.
+     *
+     * @param filename The name of file.
+     * @return Returns the hash of file's content, or {@code null} if the file
+     * does not exist.
+     */
+    public String removeFromStaging(String filename) {
+        return _addedFiles.remove(filename);
+    }
+
+    /**
+     * Adds the given file to {@code stagingForRemoval} in the staging area.
+     * THIS METHOD WILL NOT CHECK IF THE GIVEN FILE IS TRACKED IN THE CURRENT
+     * COMMIT.
      *
      * @param filename The name of the file.
      */
-    public void remove(String filename) {
-        File f = join(Repository.CWD, filename);
+    public void addToRemoval(String filename) {
+        _stagedForRemoval.add(filename);
     }
 
     /** Clean the staging area. */

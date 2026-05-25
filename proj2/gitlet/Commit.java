@@ -60,6 +60,16 @@ public class Commit implements Serializable {
     }
 
     /**
+     * Return {@code true} if this commit tracks the given file, otherwise
+     * {@code false}.
+     *
+     * @param filename The name of file.
+     */
+    public boolean tracks(String filename) {
+        return _trackedFiles.containsKey(filename);
+    }
+
+    /**
      * Adds all the files in the given {@code trackedFiles} to this commit.
      * If the {@code tracked Files} is {@code null}, nothing will be changed.
      *

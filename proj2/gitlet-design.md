@@ -129,23 +129,33 @@ set is a reference to a file in the current `Commit`.
 #### Methods handle commands
 
 1. `static void init()` The method to handle the `init` command. It will do:
-    * Checks if the repository is initialized.
-    * Makes directories like `.gitlet`.
-    * Creates the initial branch `master` and the initial commit.
-    * Creates the staging area.
+    * Check if the repository is initialized.
+    * Make directories like `.gitlet`.
+    * Create the initial branch `master` and the initial commit.
+    * Create the staging area.
 2. `public static void add(String filename)` The method to handle `add`
    command. It will do:
-    * Reads the staging area (Assume it does exist).
+    * Read the staging area (Assume it does exist).
     * Try to add the given file to the staging area. If the file does not exist,
-      it will print `File does not exist`.
+      the method will print `File does not exist` and **RETURN**.
+    * Write back the staging area.
 3. `public static void commit(String message)` The method to handle `commit`
    command. It will do:
-    * Checks if the message is empty.
+    * Check if the message is empty.
+    * Read the staging area (Assume it does exist).
+    * Check if there is any change in staging area.
+    * Create and set a new commit.
+    * Clean and write back the staging area.
+4. `public static void rm(String filename)` The method to handle `rm` command.
+   It will do:
     * Reads the staging area (Assume it does exist).
-    * Checks if there is any change in staging area.
-    * Creates and set a new commit.
-    * Cleans and writes back the staging area.
-4. TODO
+    * Check if the file is in `addedFiles` in staging area. If is, remove the
+      file from `addedFiles`, writing back staging area and **RETURN**.
+    * Read the current commit.
+    * Check if the file is in current commit. If is, add the file to
+      `stagedForRemoval` in staging area, writing back staging area and
+      **RETURN**.
+    * Print the error message `No reason to remove the file`.
 
 ### Commit
 

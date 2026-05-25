@@ -15,7 +15,6 @@ public class Main {
         }
         switch(args[0]) {
             case "init":
-                // TODO: handle the `init` command
                 validateArgNum(args, new int[]{1});
                 Repository.init();
                 break;
@@ -28,6 +27,11 @@ public class Main {
                 validateArgNum(args, new int[]{2});
                 checkInitialized();
                 Repository.commit(args[1]);
+                break;
+            case "rm":
+                validateArgNum(args, new int[]{2});
+                checkInitialized();
+                Repository.rm(args[1]);
                 break;
             // TODO: FILL THE REST IN
             default:

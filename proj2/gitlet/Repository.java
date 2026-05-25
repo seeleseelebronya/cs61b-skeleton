@@ -98,7 +98,9 @@ public class Repository {
             stagingArea.add(filename);
         } catch (GitletException e) {
             System.out.println("File does not exist.");
+            return;
         }
+        writeObject(INDEX, stagingArea);
     }
 
     /**
@@ -130,6 +132,28 @@ public class Repository {
 
         s.clean();
         writeObject(INDEX, s);
+    }
+
+    /**
+     * Untracks the file or undo {@code add} command with the added file.
+     * If the file is neither staged nor tracked by the head commit, an error
+     * message will be printed.
+     */
+    public static void rm(String filename) {
+        StagingArea s = readObject(INDEX, StagingArea.class);
+        if (s.removeFromStaging(filename) != null) {
+            writeObject(INDEX, s);
+            return;
+       }
+
+        Commit currentCommit = readObject(currentCommit(), Commit.class);
+        if (currentCommit.tracks(filename)) {
+            s.addToRemoval(filename);
+            writeObject(INDEX, s);
+            return;
+        }
+
+        System.out.println("No reason to remove the file.");
     }
 
     // ======================== private methods ========================
