@@ -47,6 +47,14 @@ public class StagingArea implements Serializable {
     }
 
     /**
+     * Returns {@code true} if the file is added to be tracked in the new
+     * commit, or {@code false} otherwise.
+     */
+    public boolean hasAddedToBeTracked(String filename) {
+        return _addedFiles.containsKey(filename);
+    }
+
+    /**
      * Adds the given file to the staging area so that gitlet can track this
      * file. If the file doesn't exist, a {@code GitletException} will be
      * thrown.

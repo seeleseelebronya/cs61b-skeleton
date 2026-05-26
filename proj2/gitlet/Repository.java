@@ -229,7 +229,8 @@ public class Repository {
      * cleared.
      */
     public static void checkoutBranch(String branchName) {
-        if (!join(HEADS_DIR, branchName).exists()) {
+        File specifiedBranchHead = join(HEADS_DIR, branchName);
+        if (!specifiedBranchHead.exists()) {
             System.out.println("No such branch exists.");
             return;
         }
@@ -240,7 +241,22 @@ public class Repository {
         }
 
         StagingArea s = StagingArea.readStagingArea();
-        // TODO: complete the method.
+        Commit currentCommit = Commit.readCommit(currentCommitId());
+
+        String specifiedCommitId = readContentsAsString(specifiedBranchHead);
+        Commit specifiedCommit = Commit.readCommit(specifiedCommitId);
+
+        for (String filename : plainFilenamesIn(CWD)) {
+            if (!currentCommit.tracks(filename) &&
+                    specifiedCommit.tracks(filename) &&
+                    !s.hasAddedToBeTracked(filename)) {
+                System.out.println("There is an untracked file in the way; delete it, or add and commit it first.");
+                return;
+            }
+        }
+
+        specifiedCommit.writeTrackedFilesToCWD();
+        setCurrentBranch(branchName);
     }
 
     // ======================== private methods ========================

@@ -42,11 +42,12 @@ public class Main {
                 validateArgNum(args, new int[]{2});
                 checkInitialized();
                 Repository.branch(args[1]);
+                break;
             case "checkout":
                 validateArgNum(args, new int[]{2, 3, 4});
                 checkInitialized();
                 if (args.length == 2) {
-                    // TODO
+                    Repository.checkoutBranch(args[1]);
                 } else if (args.length == 3) {
                     checkArg(args[1], "--");
                     Repository.checkoutFile(args[2], null);

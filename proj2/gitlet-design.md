@@ -172,8 +172,8 @@ set is a reference to a file in the current `Commit`.
       current branch.` and **RETURN**.
     * Read the current commit, the commit `branchName` references to and the
       staging area.
-    * If there is a file in CWD not tracked by the current commit and the
-      commit `branchName` references to, print `There is an untracked file in
+    * If there is a file in CWD not tracked by the current commit but tracked
+      by commit `branchName` references to, print `There is an untracked file in
       the way; delete it, or add and commit it first.` and **RETURN**.
     * Switch to the given branch by calling `setCurrentBranch`.
     * Takes all files in the commit at the head of the given branch, and puts

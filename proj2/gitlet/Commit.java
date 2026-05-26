@@ -1,7 +1,6 @@
 package gitlet;
 
 
-import java.io.File;
 import java.io.Serializable;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -91,6 +90,16 @@ public class Commit implements Serializable {
      */
     public boolean tracks(String filename) {
         return _trackedFiles.containsKey(filename);
+    }
+
+    /**
+     * Write the files tracked be this commit to CWD. The files have same names
+     * will be overwritten.
+     */
+    public void writeTrackedFilesToCWD() {
+        for (String filename : _trackedFiles.keySet()) {
+            writeContents(join(Repository.CWD, filename), readFile(filename));
+        }
     }
 
     /**
