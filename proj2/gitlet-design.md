@@ -289,27 +289,38 @@ the current branch (which is `master`) will be created. The staging area will be
 created and stored in `index` file.
 
 ### Tracking Files in Staging Area
+
 When a file that will be added to the new commit added to the staging area. The
 staging area will store the file's name and hash of it's content, then write the
 content of file to a new file in `objects/` with the hash as name.
 
 ### Unracking Files in Staging Area
+
 When a tracked file will be untracked in the new commit, it will be added to the
 `stagedForRemoval` set. When the new commit created, the files in the set will
 be removed in `trackedFiles` in the new `Commit`.
 
 ### Saving State
+
 Whenever a new Commit or Blob is created, it is serialized and written to the
 `objects/` directory with its SHA-1 hash as the filename. The current state of
 the staging area is serialized to the `index` file.
 
 ### Updating Pointers
+
 When a commit is successfully made, we write the new commit's SHA-1 string into
 the current branch's file inside `refs/heads/`.
 
 ### State Recovery
+
 When the program restarts (e.g., executing a log command), it first reads the
 `HEAD` file to know which branch we are on. Then it reads the corresponding file
 in `refs/heads/` to get the SHA-1 of the current commit. Finally, it uses this
 SHA-1 to deserialize the Commit object from the `objects/` directory, completely
 restoring the runtime state.
+
+### Checkout Branch
+
+When the `checkout [branch name]` command is used, all the edge cases will be
+checked before writing file to the CWD so that the CWD will not be changed if
+encounters the failure cases.

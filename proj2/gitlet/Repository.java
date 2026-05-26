@@ -1,6 +1,8 @@
 package gitlet;
 
 import java.io.File;
+import java.util.Objects;
+
 import static gitlet.Utils.*;
 
 /**
@@ -246,7 +248,7 @@ public class Repository {
         String specifiedCommitId = readContentsAsString(specifiedBranchHead);
         Commit specifiedCommit = Commit.readCommit(specifiedCommitId);
 
-        for (String filename : plainFilenamesIn(CWD)) {
+        for (String filename : Objects.requireNonNull(plainFilenamesIn(CWD))) {
             if (!currentCommit.tracks(filename) &&
                     specifiedCommit.tracks(filename) &&
                     !s.hasAddedToBeTracked(filename)) {
@@ -257,6 +259,8 @@ public class Repository {
 
         specifiedCommit.writeTrackedFilesToCWD();
         setCurrentBranch(branchName);
+        s.clear();
+        s.writeToFile();
     }
 
     // ======================== private methods ========================
