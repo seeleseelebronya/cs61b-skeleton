@@ -179,6 +179,13 @@ set is a reference to a file in the current `Commit`.
       print `File does not exist in that commit.` and **RETURN**.
     * The specified file will be copy to the CWD. If a file with the name
       `filename` does already exist in CWD, it will be overwritten.
+7. `public static void branch(String branchName)` The method to handle `branch`
+   command. It will do:
+    * Call the `createNewBrach` method in `Repository` class to try to create 
+      the new branch and catch the `GitletException`.
+      > Note: The head will *not* set to the new branch like Git.
+    * If the `GitletException` is caught, the method will print `A branch with
+      that name already exists.`
 
 ### Commit
 

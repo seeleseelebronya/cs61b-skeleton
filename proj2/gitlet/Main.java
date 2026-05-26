@@ -38,6 +38,10 @@ public class Main {
                 checkInitialized();
                 Repository.log();
                 break;
+            case "branch":
+                validateArgNum(args, new int[]{2});
+                checkInitialized();
+                Repository.branch(args[1]);
             case "checkout":
                 validateArgNum(args, new int[]{2, 3, 4});
                 checkInitialized();

@@ -175,6 +175,21 @@ public class Repository {
     }
 
     /**
+     * Create a new branch with the given name, and point it at the current
+     * head commit. This command does NOT immediately switch to the newly
+     * created branch (just as in real Git). If a branch with the given name
+     * already exist, an error message {@code A branch with that name already
+     * exists.} will be printed.
+     */
+    public static void branch(String branchName) {
+        try {
+            createNewBranch(branchName);
+        } catch (GitletException e) {
+            System.out.println("A branch with that name already exists.");
+        }
+    }
+
+    /**
      * Copies the specified file tracked in specified commit to the CWD.
      * If the specified commit is {@code null}, sets it to the current
      * commit. If the specified file or the specified commit do not exist,
