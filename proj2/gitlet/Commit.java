@@ -93,6 +93,16 @@ public class Commit implements Serializable {
     }
 
     /**
+     * Returns the hash of the specified file that tracked in this commit,
+     * or {@code null} if the file is not tracked in this commit.
+     *
+     * @param filename The name of the file.
+     */
+    public String getHashOfFile(String filename) {
+        return _trackedFiles.get(filename);
+    }
+
+    /**
      * Adds all the files in the given {@code trackedFiles} to this commit.
      * If the {@code tracked Files} is {@code null}, nothing will be changed.
      *

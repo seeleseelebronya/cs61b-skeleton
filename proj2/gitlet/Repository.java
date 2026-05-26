@@ -171,6 +171,24 @@ public class Repository {
         printLogs(hashOfCurrentCommit);
     }
 
+    /**
+     * Copies the specified file tracked in specified commit to the CWD.
+     * If the specified commit is {@code null}, sets it to the current
+     * commit. If the specified file or the specified commit do not exist,
+     * an error message will be printed and nothing will be changed.
+     */
+    public static void checkoutFile(String filename, String commitId) {
+        if (commitId == null) {
+            commitId = readContentsAsString(currentCommit());
+        }
+
+        if (!commitExist(commitId)) {
+            System.out.println("No commit with that id exists.");
+        }
+
+        // TODO: Complete the method.
+    }
+
     // ======================== private methods ========================
 
     /** Makes new directories that needed to initialize the repo. */
@@ -243,5 +261,10 @@ public class Repository {
         }
 
         printLogs(parents[0]);
+    }
+
+    /** TODO */
+    private static boolean commitExist(String commitId) {
+        // TODO
     }
 }
