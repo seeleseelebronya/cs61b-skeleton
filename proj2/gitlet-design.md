@@ -112,27 +112,6 @@ set is a reference to a file in the current `Commit`.
 
 ### Repository
 
-1. `public static String currentBranchName()` This method is used to get the
-   name of current branch. It **assumes that the current branch does exist**
-   (i.e. the repository is initialized).
-2. `public static File currentCommit()` This method returns the file which
-   references to the current commit. It **assumes that the current commit does
-   exist**.
-3. `public static boolean isInitialized()` Checks if the repo is initialized.
-   We propose that the repo is initialized iff the `.gitlet` folder does exist.
-4. `private static void setCurrentBranch(String branchName)` This method switch
-   current branch to the given branch. If the branch name is not exist, a 
-   `GitletException` will be thrown.
-5. `private static void createNewBranch(String branchName)` This method is used
-   to create a new branch, which's head reference to the current head. If the
-   branch `branchName` does already exist, a new `GitletException` will be
-   thrown. The head of new branch will be the reference to the current commit. 
-   *If the `HEAD` file does not exist, an initial commit will be created, and
-   it will serve as the current commit.*
-6. `private static void printLogs(String hashOfCommit)` This method is used to
-   print the current commit and it's first parent recursively. Assume that
-   the given commit does exist.
-
 #### Methods handle commands
 
 1. `static void init()` The method to handle the `init` command. It will do:
@@ -167,7 +146,14 @@ set is a reference to a file in the current `Commit`.
     * Read the current head.
     * Call the helper method `printLogs(headCurrent)` to print the commits
       recursively.
-6. `public static void checkoutFile(String commitId, String filename)` The
+6. `public static void branch(String branchName)` The method to handle `branch`
+   command. It will do:
+   * Call the `createNewBrach` method in `Repository` class to try to create
+     the new branch and catch the `GitletException`.
+     > Note: The head will *not* set to the new branch like Git.
+   * If the `GitletException` is caught, the method will print `A branch with
+      that name already exists.`
+7. `public static void checkoutFile(String commitId, String filename)` The
    method to handle `checkout -- [file name]` command and `checkout [commit id]
    -- [file name]` command. It will do:
     * If the `commitId` is `null`, set `commitId` to the id of the current
@@ -177,15 +163,37 @@ set is a reference to a file in the current `Commit`.
     * Read the specified commit.
     * Query the specified file in the commit. If the file *does not* exist,
       print `File does not exist in that commit.` and **RETURN**.
-    * The specified file will be copy to the CWD. If a file with the name
+    * The specified file will be copied to the CWD. If a file with the name
       `filename` does already exist in CWD, it will be overwritten.
-7. `public static void branch(String branchName)` The method to handle `branch`
-   command. It will do:
-    * Call the `createNewBrach` method in `Repository` class to try to create 
-      the new branch and catch the `GitletException`.
-      > Note: The head will *not* set to the new branch like Git.
-    * If the `GitletException` is caught, the method will print `A branch with
-      that name already exists.`
+8. `public static void checkoutBranch(String branchName)` The method to handle
+   `checkout [branch name]` command. It will do:
+    * If no branch with that name exists, print `No such branch exists`.
+    * If the branch is the current branch, print `No need to checkout the
+      current branch.` and **RETURN**.
+    * Read the current commit, the commit `branchName` references to and the
+      staging area.
+    * If there is a file in CWD not tracked by the current commit and the
+      commit `branchName` references to, print `There is an untracked file in
+      the way; delete it, or add and commit it first.` and **RETURN**.
+    * Switch to the given branch by calling `setCurrentBranch`.
+    * Takes all files in the commit at the head of the given branch, and puts
+      them in CWD, overwriting the versions of the files that are already there
+      if they exist.
+
+#### Important helper methods
+
+1. `private static void setCurrentBranch(String branchName)` This method switch
+   current branch to the given branch. If the branch name is not exist, a
+   `GitletException` will be thrown.
+2. `private static void createNewBranch(String branchName)` This method is used
+   to create a new branch, which's head reference to the current head. If the
+   branch `branchName` does already exist, a new `GitletException` will be
+   thrown. The head of new branch will be the reference to the current commit.
+   *If the `HEAD` file does not exist, an initial commit will be created, and
+   it will serve as the current commit.*
+3. `private static void printLogs(String hashOfCommit)` This method is used to
+   print the current commit and it's first parent recursively. Assume that
+   the given commit does exist.
 
 ### Commit
 
@@ -193,13 +201,11 @@ set is a reference to a file in the current `Commit`.
 
 1. `public Commit()` The initial commit constructor, which create a commit with
    no files and the timestamp is `00:00:00 UTC, Thursday, 1 January 1970`.
-2. `public Commit(String message, TreeMap<String, String> newTrackedFiles,
-            TreeSet<String> stagedForRemoval, String hashOfParent)` Create a new
-   commit based on the current commit with given `message`, files to be added or
-   removed in the new commit. If `newTrackedFiles`/`stagedForRemoval` is `null`,
-   nothing will be added/removed.
+2. `public Commit(String message, StagingArea s, String hashOfParent)` Create a
+   new commit based on the current commit with the given `message` and staging
+   area.
 
-#### Other methods
+#### Non-static methods
 
 1. `public String toString()` Overrides the `toString` method, the return String
    is formatted as below:
@@ -211,10 +217,22 @@ set is a reference to a file in the current `Commit`.
    
    ```
 2. `public String getHashOfFile(String filename)` Returns the hash of the
-   specified file that tracked in this commit. If the file is not tracked in this
-   commit, returns `null`.
+   specified file that tracked in this commit. If the file is not tracked in
+   this commit, returns `null`.
+3. `public String readFile(String filename)` Returns the file content, or `null`
+   if the file is not tracked by this commit.
+4. `public void writeToFileAndUpdateHead()` Write this commit to `OBJECT_DIR`
+   with the file name that is the hash of this commit and update the current
+   head. Assume that the branch head file does exist.
+
+#### Static methods
+
+1. `public static Commit readCommit(String commitId)` Reads commit from file
+   with the given commit id.
 
 ### StagingArea
+
+#### Non-static methods
 
 1. `public void add(String filename)` Adds the given files to the `addedFiles`
    in staging area. If the file does not exist, a `GitletException` will be
@@ -228,6 +246,13 @@ set is a reference to a file in the current `Commit`.
    `stagedForRemoval` in staging area (i.e. this file won't be tracked in the
    new commit). **ASSUME THAT THE SPECIFIED FILE IS TRACKED IN THE CURRENT
    COMMIT.**
+4. `public void clear()` Clears the staging area.
+5. `public void writeToFile()` Writes the staging area to the `INDEX` file.
+
+#### Static methods
+
+1. `public static StagingArea readStagingArea()` Reads the staging area from
+   the `INDEX` file.
 
 ## Persistence
 

@@ -1,6 +1,7 @@
 package gitlet;
 
 
+import java.io.File;
 import java.io.Serializable;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -40,30 +41,26 @@ public class Commit implements Serializable {
     public Commit() {
         _message = "initial commit";
         _timestamp = Instant.EPOCH;
-        _trackedFiles = null;
+        _trackedFiles = new TreeMap<>();
         _hashOfParents = null;
     }
 
-    /** Create a new commit based on only a single parent commit. */
-    public Commit(String message, TreeMap<String, String> newTrackedFiles,
-            TreeSet<String> stagedForRemoval, String hashOfParent) {
+    /** Instantiate a commit base on one parent commit. */
+    public Commit(String message, StagingArea s, String hashOfParent) {
         _hashOfParents = new String[]{hashOfParent};
         _message = message;
         _timestamp = Instant.now();
 
-        Commit parent = readObject(
-                join(Repository.OBJECT_DIR, hashOfParent), Commit.class);
+        Commit parent = readCommit(hashOfParent);
         _trackedFiles = parent._trackedFiles;
-        if (_trackedFiles == null) {
-            _trackedFiles = new TreeMap<>();
-        }
-        this.addTrackedFiles(newTrackedFiles);
-        this.StopTrackingFiles(stagedForRemoval);
+        this.addNewTracks(s.getAddedFiles());
+        this.StopTrackingFiles(s.getStagedForRemoval());
     }
 
+    /** Returns formatted commit string. */
     @Override
     public String toString() {
-        String commitId = sha1((Object) serialize(this));
+        String commitId = this.hash();
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern(
                 "E MMM d HH:mm:ss yyyy Z").withZone(ZoneId.systemDefault());
@@ -75,6 +72,10 @@ public class Commit implements Serializable {
                 "Date: %s\n" +
                 "%s\n",
                 commitId, date, _message);
+    }
+
+    public String hash() {
+        return sha1((Object) serialize(this));
     }
 
     /** Returns the hash of the parent commits of this commit. */
@@ -103,12 +104,51 @@ public class Commit implements Serializable {
     }
 
     /**
+     * Returns the file content, or {@code null} if the file is not tracked by
+     * this commit.
+     *
+     * @param filename The name of the file.
+     */
+    public String readFile(String filename) {
+        String fileId = getHashOfFile(filename);
+        if (fileId == null) {
+            return null;
+        }
+        return readContentsAsString(join(Repository.OBJECT_DIR, fileId));
+    }
+
+    /**
+     * Write this commit to {@link Repository#OBJECT_DIR} with the file name
+     * that is the hash of this commit and update the current head. Assume that
+     * the branch head file does exist.
+     */
+    public void writeToFileAndUpdateHead() {
+        String hash= this.hash();
+        writeObject(join(Repository.OBJECT_DIR, hash), this);
+        writeContents(Repository.currentBranchHeadFile(), hash);
+    }
+
+    // ======================== static methods ========================
+
+    /**
+     * Returns the commit from file with the given commit id.
+     *
+     * @param commitId The id of the commit.
+     * @exception IllegalArgumentException Throws if the commit does not exist.
+     */
+    public static Commit readCommit(String commitId) {
+        return readObject(join(Repository.OBJECT_DIR, commitId), Commit.class);
+    }
+
+    // ======================== private methods ========================
+
+    /**
      * Adds all the files in the given {@code trackedFiles} to this commit.
      * If the {@code tracked Files} is {@code null}, nothing will be changed.
      *
      * @param trackedFiles The new files will be tracked in this commit.
      */
-    private void addTrackedFiles(TreeMap<String, String> trackedFiles) {
+    private void addNewTracks(TreeMap<String, String> trackedFiles) {
         if (trackedFiles == null) {
             return;
         }

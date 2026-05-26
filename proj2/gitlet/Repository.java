@@ -37,7 +37,7 @@ public class Repository {
     /** The heads directory. */
     static final File HEADS_DIR = join(REFS_DIR, "heads");
 
-    /** The current head of this repository. */
+    /** The file stores the current head of this repository. */
     static final File HEAD = join(GITLET_DIR, "HEAD");
 
     /** The file stores the information of files in staging area. */
@@ -55,8 +55,12 @@ public class Repository {
      * Returns the file that references to the current commit of this repo.
      * Assume that the current commit does exist.
      */
-    public static File currentHead() {
+    public static File currentBranchHeadFile() {
         return join(HEADS_DIR, currentBranchName());
+    }
+
+    public static String currentCommitId() {
+        return readContentsAsString(currentBranchHeadFile());
     }
 
     /**
@@ -66,6 +70,8 @@ public class Repository {
     public static boolean isInitialized() {
         return GITLET_DIR.exists();
     }
+
+    // ====================== methods to handle commands ======================
 
     /**
      * Initialize the repository. If the {@code .gitlet} folder is already
@@ -81,7 +87,8 @@ public class Repository {
         makeNecessaryDirs();
         createNewBranch(INITIAL_HEAD_NAME);
         setCurrentBranch(INITIAL_HEAD_NAME);
-        writeObject(INDEX, new StagingArea());
+        StagingArea s = new StagingArea();
+        s.writeToFile();
     }
 
     /**
@@ -94,14 +101,14 @@ public class Repository {
      * @param filename The file that will be added.
      */
     public static void add(String filename) {
-        StagingArea stagingArea = readObject(INDEX, StagingArea.class);
+        StagingArea stagingArea = StagingArea.readStagingArea();
         try {
             stagingArea.add(filename);
         } catch (GitletException e) {
             System.out.println("File does not exist.");
             return;
         }
-        writeObject(INDEX, stagingArea);
+        stagingArea.writeToFile();
     }
 
     /**
@@ -119,22 +126,16 @@ public class Repository {
             return;
         }
 
-        StagingArea s = readObject(INDEX, StagingArea.class);
+        StagingArea s = StagingArea.readStagingArea();
         if (!s.hasChanges()) {
             System.out.println("No changes added to the commit.");
             return;
         }
 
-        Commit newCommit = new Commit(message, s.getAddedFiles(),
-                s.getStagedForRemoval(),
-                readContentsAsString(currentHead()));
-        String hashOfNewCommit = sha1((Object) serialize(newCommit));
-        writeObject(join(OBJECT_DIR, hashOfNewCommit), newCommit);
-
-        writeContents(join(HEADS_DIR, currentBranchName()), hashOfNewCommit);
-
+        Commit newCommit = new Commit(message, s, currentCommitId());
+        newCommit.writeToFileAndUpdateHead();
         s.clear();
-        writeObject(INDEX, s);
+        s.writeToFile();
     }
 
     /**
@@ -145,18 +146,17 @@ public class Repository {
      * @param filename The name of the file.
      */
     public static void rm(String filename) {
-        StagingArea s = readObject(INDEX, StagingArea.class);
+        StagingArea s = StagingArea.readStagingArea();
         if (s.removeFromStaging(filename) != null) {
-            writeObject(INDEX, s);
+            s.writeToFile();
             return;
        }
 
-        String currentCommitId = readContentsAsString(currentHead());
-        Commit currentCommit = readObject(join(OBJECT_DIR, currentCommitId),
-                Commit.class);
+        String currentCommitId = currentCommitId();
+        Commit currentCommit = Commit.readCommit(currentCommitId);
         if (currentCommit.tracks(filename)) {
             s.addToRemoval(filename);
-            writeObject(INDEX, s);
+            s.writeToFile();
             return;
         }
 
@@ -170,7 +170,7 @@ public class Repository {
      * found in merge commits.
      */
     public static void log() {
-        String hashOfCurrentCommit = readContentsAsString(currentHead());
+        String hashOfCurrentCommit = currentCommitId();
         printLogs(hashOfCurrentCommit);
     }
 
@@ -197,25 +197,50 @@ public class Repository {
      */
     public static void checkoutFile(String filename, String commitId) {
         if (commitId == null) {
-            commitId = readContentsAsString(currentHead());
+            commitId = currentCommitId();
         }
 
-        Commit c;
+        Commit commit;
         try {
-            c = readObject(join(OBJECT_DIR, commitId), Commit.class);
+            commit = Commit.readCommit(commitId);
         } catch (IllegalArgumentException e) {
             System.out.println("No commit with that id exists.");
             return;
         }
 
-        String fileId = c.getHashOfFile(filename);
-        if (fileId == null) {
+        String fileContent = commit.readFile(filename);
+        if (fileContent == null) {
             System.out.println("File does not exist in that commit.");
             return;
         }
 
-        String fileContent = readContentsAsString(join(OBJECT_DIR, fileId));
         writeContents(join(CWD, filename), fileContent);
+    }
+
+    /** Switch the current branch to the given branch. Takes all files in the
+     * commit at the head of the given branch, and puts them in the working
+     * directory, overwriting the versions of the files that are already there
+     * if they exist. If no branch with that name exists, print {@code No such
+     * branch exists.} If that branch is the current branch, print {@code No
+     * need to checkout the current branch.} If a working file is untracked in
+     * the current branch and would be overwritten by the checkout, print
+     * {@code There is an untracked file in the way; delete it, or add and
+     * commit it first}. After switching branch, the staging area will be
+     * cleared.
+     */
+    public static void checkoutBranch(String branchName) {
+        if (!join(HEADS_DIR, branchName).exists()) {
+            System.out.println("No such branch exists.");
+            return;
+        }
+
+        if (branchName.equals(currentBranchName())) {
+            System.out.println("No need to checkout the current branch.");
+            return;
+        }
+
+        StagingArea s = StagingArea.readStagingArea();
+        // TODO: complete the method.
     }
 
     // ======================== private methods ========================
@@ -256,17 +281,13 @@ public class Repository {
             throw new GitletException("The branch does already exist.");
         }
 
-        String hashOfCurrentCommit;
         if (!HEAD.exists()) {
+            writeContents(HEAD, branchName);
             Commit initialCommit = new Commit();
-            hashOfCurrentCommit = sha1((Object) serialize(initialCommit));
-            writeObject(join(OBJECT_DIR, hashOfCurrentCommit), initialCommit);
-        } else {
-            hashOfCurrentCommit = readContentsAsString(
-                    join(HEADS_DIR, currentBranchName()));
+            initialCommit.writeToFileAndUpdateHead();
         }
 
-        writeContents(newHead, hashOfCurrentCommit);
+        writeContents(newHead, currentCommitId());
     }
 
     /**

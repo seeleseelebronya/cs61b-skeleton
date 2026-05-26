@@ -92,9 +92,25 @@ public class StagingArea implements Serializable {
         _stagedForRemoval.add(filename);
     }
 
-    /** Clean the staging area. */
+    /** Clear the staging area. */
     public void clear() {
         _addedFiles.clear();
         _stagedForRemoval.clear();
+    }
+
+    /** Write the staging area to the file */
+    public void writeToFile() {
+        writeObject(Repository.INDEX, this);
+    }
+
+    // ======================== static methods ========================
+
+    /**
+     * Returns the staging area stored in the repository.
+     *
+     * @exception IllegalArgumentException Throws if the file does not exist.
+     */
+    public static StagingArea readStagingArea() {
+        return readObject(Repository.INDEX, StagingArea.class);
     }
 }
