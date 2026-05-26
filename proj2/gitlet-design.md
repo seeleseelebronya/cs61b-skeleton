@@ -181,7 +181,15 @@ set is a reference to a file in the current `Commit`.
 1. `public void add(String filename)` Adds the given files to the `addedFiles`
    in staging area. If the file does not exist, a `GitletException` will be
    thrown.
-2. `public void remove(String filename)` TODO
+2. `public String removeFromStanging(String filename)` Removes the given file
+   from staging area (i.e. undo the `add` command). If the return value is not
+   `null`, that means the specified file was added to the staging area before.
+   If the return value is `null`, that means the specified file does not exist
+   in `addedFiles` in staging area.
+3. `public void addToRemoval(String filename)` Add the given file to
+   `stagedForRemoval` in staging area (i.e. this file won't be tracked in the
+   new commit). **ASSUME THAT THE SPECIFIED FILE IS TRACKED IN THE CURRENT
+   COMMIT.**
 
 ## Persistence
 
