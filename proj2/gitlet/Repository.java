@@ -55,7 +55,7 @@ public class Repository {
      * Returns the file that references to the current commit of this repo.
      * Assume that the current commit does exist.
      */
-    public static File currentCommit() {
+    public static File currentHead() {
         return join(HEADS_DIR, currentBranchName());
     }
 
@@ -113,7 +113,7 @@ public class Repository {
      * @param message The message of the commit.
      */
     public static void commit(String message) {
-        if (message.isEmpty()) {
+        if (message.isBlank()) {
             System.out.println("Please enter a commit message.");
             return;
         }
@@ -126,7 +126,7 @@ public class Repository {
 
         Commit newCommit = new Commit(message, s.getAddedFiles(),
                 s.getStagedForRemoval(),
-                readContentsAsString(currentCommit()));
+                readContentsAsString(currentHead()));
         String hashOfNewCommit = sha1((Object) serialize(newCommit));
         writeObject(join(OBJECT_DIR, hashOfNewCommit), newCommit);
 
@@ -150,7 +150,9 @@ public class Repository {
             return;
        }
 
-        Commit currentCommit = readObject(currentCommit(), Commit.class);
+        String currentCommitId = readContentsAsString(currentHead());
+        Commit currentCommit = readObject(join(OBJECT_DIR, currentCommitId),
+                Commit.class);
         if (currentCommit.tracks(filename)) {
             s.addToRemoval(filename);
             writeObject(INDEX, s);
@@ -167,7 +169,7 @@ public class Repository {
      * found in merge commits.
      */
     public static void log() {
-        String hashOfCurrentCommit = readContentsAsString(currentCommit());
+        String hashOfCurrentCommit = readContentsAsString(currentHead());
         printLogs(hashOfCurrentCommit);
     }
 
@@ -179,14 +181,25 @@ public class Repository {
      */
     public static void checkoutFile(String filename, String commitId) {
         if (commitId == null) {
-            commitId = readContentsAsString(currentCommit());
+            commitId = readContentsAsString(currentHead());
         }
 
-        if (!commitExist(commitId)) {
+        Commit c;
+        try {
+            c = readObject(join(OBJECT_DIR, commitId), Commit.class);
+        } catch (IllegalArgumentException e) {
             System.out.println("No commit with that id exists.");
+            return;
         }
 
-        // TODO: Complete the method.
+        String fileId = c.getHashOfFile(filename);
+        if (fileId == null) {
+            System.out.println("File does not exist in that commit.");
+            return;
+        }
+
+        String fileContent = readContentsAsString(join(OBJECT_DIR, fileId));
+        writeContents(join(CWD, filename), fileContent);
     }
 
     // ======================== private methods ========================
@@ -261,10 +274,5 @@ public class Repository {
         }
 
         printLogs(parents[0]);
-    }
-
-    /** TODO */
-    private static boolean commitExist(String commitId) {
-        // TODO
     }
 }

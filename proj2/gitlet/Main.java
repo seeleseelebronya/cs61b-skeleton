@@ -38,6 +38,19 @@ public class Main {
                 checkInitialized();
                 Repository.log();
                 break;
+            case "checkout":
+                validateArgNum(args, new int[]{2, 3, 4});
+                checkInitialized();
+                if (args.length == 2) {
+                    // TODO
+                } else if (args.length == 3) {
+                    checkArg(args[1], "--");
+                    Repository.checkoutFile(args[2], null);
+                } else {
+                    checkArg(args[2], "--");
+                    Repository.checkoutFile(args[3], args[1]);
+                }
+                break;
             // TODO: FILL THE REST IN
             default:
                 System.out.println("No command with that name exists.");
@@ -61,6 +74,20 @@ public class Main {
         }
         System.out.println("Incorrect operands.");
         System.exit(0);
+    }
+
+    /**
+     * Checks if the given arg is equals to the expected value. If not equals,
+     * an error message "{@code Incorrect operands.}" will be printed and THE
+     * PROGRAM WILL EXIT.
+     * @param arg
+     * @param expect
+     */
+    private static void checkArg(String arg, String expect) {
+        if (!arg.equals(expect)) {
+            System.out.println("Incorrect operands.");
+            System.exit(0);
+        }
     }
 
     /**

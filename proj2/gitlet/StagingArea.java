@@ -64,7 +64,7 @@ public class StagingArea implements Serializable {
 
         File blob = join(Repository.OBJECT_DIR, hashOfFile);
         if (!blob.exists()) {
-            writeObject(blob, contentOfFile);
+            writeContents(blob, contentOfFile);
         }
 
         _addedFiles.put(filename, hashOfFile);
@@ -94,7 +94,7 @@ public class StagingArea implements Serializable {
 
     /** Clean the staging area. */
     public void clean() {
-        _addedFiles = null;
-        _stagedForRemoval = null;
+        _addedFiles.clear();
+        _stagedForRemoval.clear();
     }
 }

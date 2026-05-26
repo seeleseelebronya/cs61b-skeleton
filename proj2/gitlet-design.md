@@ -100,7 +100,11 @@ set is a reference to a file in the current `Commit`.
 2. `private static void validateArgNum(String[] args, int[] validNumbers)`
    This method checks if the number of arguments is in `validNumbers`. If not,
    the method will call `System.exit()` (i.e. **THE PROGRAM WILL EXIT**).
-3. `private static void checkInitialized()` This method checks whether the repo
+3. `private static void checkArg(String arg, String expect)` This method
+   checks if the given arg is equals to the expected value. If not equals,
+   an error message "{@code Incorrect operands.}" will be printed and THE
+   PROGRAM WILL EXIT.
+4. `private static void checkInitialized()` This method checks whether the repo
    is initialized. If not, the method will call `System.exit()`
    (i.e. **THE PROGRAM WILL EXIT**). It is used in commands that need the
    initialization of the repo. For `init` command, `Repository.init` should
@@ -144,7 +148,7 @@ set is a reference to a file in the current `Commit`.
     * Write back the staging area.
 3. `public static void commit(String message)` The method to handle `commit`
    command. It will do:
-    * Check if the message is empty.
+    * Check if the message is blank.
     * Read the staging area (Assume it does exist).
     * Check if there is any change in staging area.
     * Create and set a new commit.
