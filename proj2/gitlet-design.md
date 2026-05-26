@@ -163,6 +163,18 @@ set is a reference to a file in the current `Commit`.
     * Read the current head.
     * Call the helper method `printLogs(headCurrent)` to print the commits
       recursively.
+6. `public static void checkoutFile(String commitId, String filename)` The
+   method to handle `checkout -- [file name]` command and `checkout [commit id]
+   -- [file name]` command. It will do:
+    * If the `commitId` is `null`, set `commitId` to the id of the current
+      commit.
+    * If no commit with the given id exists, print `No commit with that id
+      exists.` and **RETURN**.
+    * Read the specified commit.
+    * Query the specified file in the commit. If the file *does not* exist,
+      print `File does not exist in that commit.` and **RETURN**.
+    * The specified file will be copy to the CWD. If a file with the name
+      `filename` does already exist in CWD, it will be overwritten.
 
 ### Commit
 
@@ -176,7 +188,22 @@ set is a reference to a file in the current `Commit`.
    removed in the new commit. If `newTrackedFiles`/`stagedForRemoval` is `null`,
    nothing will be added/removed.
 
-### Staging area
+#### Other methods
+
+1. `public String toString()` Overrides the `toString` method, the return String
+   is formatted as below:
+   ```
+   ===
+   commit a0da1ea5a15ab613bf9961fd86f010cf74c7ee48
+   Date: Thu Nov 9 20:00:05 2017 -0800
+   A commit message.
+   
+   ```
+2. `public String getHashOfFile(String filename)` Returns the hash of the
+   specified file that tracked in this commit. If the file is not tracked in this
+   commit, returns `null`.
+
+### StagingArea
 
 1. `public void add(String filename)` Adds the given files to the `addedFiles`
    in staging area. If the file does not exist, a `GitletException` will be
