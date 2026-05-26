@@ -80,6 +80,7 @@ public class Repository {
 
         makeNecessaryDirs();
         createNewBranch(INITIAL_HEAD_NAME);
+        setCurrentBranch(INITIAL_HEAD_NAME);
         writeObject(INDEX, new StagingArea());
     }
 
@@ -222,14 +223,13 @@ public class Repository {
         if (!branch.exists()) {
             throw new GitletException("The branch doesn't exist.");
         }
-        writeContents(HEAD, INITIAL_HEAD_NAME);
+        writeContents(HEAD, branchName);
     }
 
     /**
-     * Create a new branch, which's head reference to the current head. If the
-     * branch {@code branchName} does already exist, a new {@code
-     * GitletException} will be thrown. The head of new branch will be the
-     * reference to the current commit. If the {@code HEAD} file does not exist,
+     * Create a new branch, which's head references to the current commit. If
+     * the branch {@code branchName} does already exist, a new {@code
+     * GitletException} will be thrown. If the {@code HEAD} file does not exist,
      * an initial commit will be created, and it will serve as the current
      * commit.
      *
@@ -252,7 +252,6 @@ public class Repository {
         }
 
         writeContents(newHead, hashOfCurrentCommit);
-        setCurrentBranch(branchName);
     }
 
     /**
