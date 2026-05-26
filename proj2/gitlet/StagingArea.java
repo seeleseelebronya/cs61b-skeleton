@@ -93,7 +93,7 @@ public class StagingArea implements Serializable {
     }
 
     /** Clean the staging area. */
-    public void clean() {
+    public void clear() {
         _addedFiles.clear();
         _stagedForRemoval.clear();
     }

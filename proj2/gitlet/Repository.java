@@ -132,7 +132,7 @@ public class Repository {
 
         writeContents(join(HEADS_DIR, currentBranchName()), hashOfNewCommit);
 
-        s.clean();
+        s.clear();
         writeObject(INDEX, s);
     }
 
