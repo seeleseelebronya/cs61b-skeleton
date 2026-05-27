@@ -73,6 +73,49 @@ public class Repository {
         return GITLET_DIR.exists();
     }
 
+    /** Returns the content of given file in CWD.
+     *
+     * @param filename The name of file.
+     * @exception IllegalArgumentException Throws if the file does not exist.
+     */
+    public static String contentOfFileInCWD(String filename) {
+        return readContentsAsString(join(CWD, filename));
+    }
+
+    /** Returns the hash of given file in CWD.
+     *
+     * @param filename The name of file.
+     * @exception IllegalArgumentException Throws if the file does not exist.
+     */
+    public static String hashOfFileInCWD(String filename) {
+        return sha1(contentOfFileInCWD(filename));
+    }
+
+    /**
+     * There are two scenarios the given file is "modified in CWD":
+     * <p>
+     *     1. The file is tracked by the current commit. The file is modified
+     *     but not added to the staging area.
+     * </p>
+     * <p>
+     *     2. The file is added to the staging area but modified.
+     * </p>
+     *
+     * @param filename The name of file.
+     * @exception IllegalArgumentException Throws if the file does not exist.
+     */
+    public static boolean fileIsModifiedInCWD(String filename) {
+        Commit currentCommit = Commit.readCommit(currentCommitId());
+        StagingArea stagingArea = StagingArea.readStagingArea();
+
+        if (currentCommit.fileIsModified(filename) &&
+                !stagingArea.fileHasStagedToBeTracked(filename)) {
+            return true;
+        }
+
+        return stagingArea.fileIsStagedAndModified(filename);
+    }
+
     // ====================== methods to handle commands ======================
 
     /**
@@ -106,7 +149,7 @@ public class Repository {
         StagingArea stagingArea = StagingArea.readStagingArea();
         try {
             stagingArea.add(filename);
-        } catch (GitletException e) {
+        } catch (IllegalArgumentException e) {
             System.out.println("File does not exist.");
             return;
         }
@@ -172,8 +215,7 @@ public class Repository {
      * found in merge commits.
      */
     public static void log() {
-        String hashOfCurrentCommit = currentCommitId();
-        printLogs(hashOfCurrentCommit);
+        printLogs(currentCommitId());
     }
 
     /** Iterates in {@code OBJECTS_DIR} and prints all the commits. */
@@ -304,32 +346,6 @@ public class Repository {
         setCurrentBranch(branchName);
         s.clear();
         s.writeToFile();
-    }
-
-    public static String contentOfFileInCWD(String filename) {
-        return readContentsAsString(join(CWD, filename));
-    }
-
-    public static String hashOfFileInCWD(String filename) {
-        return sha1(contentOfFileInCWD(filename));
-    }
-
-    /**
-     * TODO
-     *
-     * @param filename The name of file.
-     * @exception IllegalArgumentException Throws if the file does not exist.
-     */
-    public static boolean fileIsModifiedInCWD(String filename) {
-        Commit currentCommit = Commit.readCommit(currentCommitId());
-        StagingArea stagingArea = StagingArea.readStagingArea();
-
-        if (currentCommit.fileIsModified(filename) &&
-                !stagingArea.fileHasStagedToBeTracked(filename)) {
-            return true;
-        }
-
-        return stagingArea.fileIsStagedAndModified(filename);
     }
 
     // ======================== private methods ========================

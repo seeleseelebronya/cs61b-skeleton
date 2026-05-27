@@ -48,7 +48,7 @@ public class StagingArea implements Serializable {
                 formattedStagedFiles() +
                 formattedRemovedFiles() +
                 formattedModifications(currentCommit) +
-                formattedModifications(currentCommit);
+                formattedUntrackedFiles(currentCommit);
     }
 
     /** Returns the addedFiles in the staging area. */
@@ -86,18 +86,13 @@ public class StagingArea implements Serializable {
 
     /**
      * Adds the given file to the staging area so that gitlet can track this
-     * file. If the file doesn't exist, a {@code GitletException} will be
-     * thrown.
+     * file.
      *
      * @param filename The name of the file.
+     * @exception IllegalArgumentException Throw if the file doesn't exist.
      */
     public void add(String filename) {
-        File f = join(Repository.CWD, filename);
-        if (!f.exists()) {
-            throw new GitletException("File not exist.");
-        }
-
-        String contentOfFile = readContentsAsString(f);
+        String contentOfFile = Repository.contentOfFileInCWD(filename);
         String hashOfFile = sha1(contentOfFile);
 
         File blob = join(Repository.OBJECT_DIR, hashOfFile);
