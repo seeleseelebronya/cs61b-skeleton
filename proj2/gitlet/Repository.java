@@ -339,6 +339,8 @@ public class Repository {
     public static void checkoutFile(String filename, String commitId) {
         if (commitId == null) {
             commitId = currentCommitId();
+        } else if (commitId.length() < UID_LENGTH){
+            commitId = extendAbbreviatedId(commitId);
         }
 
         Commit commit;
@@ -372,9 +374,6 @@ public class Repository {
     public static void checkoutBranch(String branchName) {
         File specifiedBranchHead = join(HEADS_DIR, branchName);
         if (!specifiedBranchHead.exists()) {
-            if (branchName.length() < 40) {
-                // TODO
-            }
             System.out.println("No such branch exists.");
             return;
         }
@@ -479,7 +478,11 @@ public class Repository {
         printLogs(parents[0]);
     }
 
-    private String extendAbbreviatedId(String abbreviatedId) {
+    /**
+     * Returns the full id of the given abbreviated id, or {@code null} if id
+     * not matched.
+     */
+    private static String extendAbbreviatedId(String abbreviatedId) {
         for (String id : Objects.requireNonNull(
                 plainFilenamesIn(OBJECT_DIR))) {
             if (id.startsWith(abbreviatedId)) {
