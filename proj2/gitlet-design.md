@@ -146,14 +146,19 @@ set is a reference to a file in the current `Commit`.
     * Read the current head.
     * Call the helper method `printLogs(headCurrent)` to print the commits
       recursively.
-6. `public static void branch(String branchName)` The method to handle `branch`
+6. `public static void globolLog()` The method to handle `global-log` command.
+   It will do:
+    * Iterates in `OBJECTS_DIR`, catches the exceptions to avoid reading blobs
+      in `OBJECTS_DIR`.
+    * For each commit in commits, print it out immediately.
+7. `public static void branch(String branchName)` The method to handle `branch`
    command. It will do:
    * Call the `createNewBrach` method in `Repository` class to try to create
      the new branch and catch the `GitletException`.
      > Note: The head will *not* set to the new branch like Git.
    * If the `GitletException` is caught, the method will print `A branch with
       that name already exists.`
-7. `public static void checkoutFile(String commitId, String filename)` The
+8. `public static void checkoutFile(String commitId, String filename)` The
    method to handle `checkout -- [file name]` command and `checkout [commit id]
    -- [file name]` command. It will do:
     * If the `commitId` is `null`, set `commitId` to the id of the current
@@ -165,7 +170,7 @@ set is a reference to a file in the current `Commit`.
       print `File does not exist in that commit.` and **RETURN**.
     * The specified file will be copied to the CWD. If a file with the name
       `filename` does already exist in CWD, it will be overwritten.
-8. `public static void checkoutBranch(String branchName)` The method to handle
+9. `public static void checkoutBranch(String branchName)` The method to handle
    `checkout [branch name]` command. It will do:
     * If no branch with that name exists, print `No such branch exists`.
     * If the branch is the current branch, print `No need to checkout the

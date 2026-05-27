@@ -176,6 +176,20 @@ public class Repository {
         printLogs(hashOfCurrentCommit);
     }
 
+    /** Iterates in {@code OBJECTS_DIR} and prints all the commits. */
+    public static void globalLog() {
+        for (String hashCode : Objects.requireNonNull(
+                plainFilenamesIn(OBJECT_DIR))) {
+            Commit commit;
+            try {
+                commit = Commit.readCommit(hashCode);
+            } catch (IllegalArgumentException e) {
+                continue;
+            }
+            System.out.println(commit.toString());
+        }
+    }
+
     /**
      * Create a new branch with the given name, and point it at the current
      * head commit. This command does NOT immediately switch to the newly

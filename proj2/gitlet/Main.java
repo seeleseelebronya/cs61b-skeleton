@@ -38,6 +38,11 @@ public class Main {
                 checkInitialized();
                 Repository.log();
                 break;
+            case "global-log":
+                validateArgNum(args, new int[]{1});
+                checkInitialized();
+                Repository.globalLog();
+                break;
             case "branch":
                 validateArgNum(args, new int[]{2});
                 checkInitialized();
