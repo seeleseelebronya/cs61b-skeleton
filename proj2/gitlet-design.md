@@ -165,9 +165,9 @@ set is a reference to a file in the current `Commit`.
       that name already exists.`
 9. `public static void rmBranch` The method to handle `rm-branch` command. It
    will do:
-    * Checks if the specified branch is the current branch or does not exist.
+    * Check if the specified branch is the current branch or does not exist.
       The current branch can't be removed.
-    * Removes the header of the specified branch. Commits in the branch won't
+    * Remove the header of the specified branch. Commits in the branch won't
       be modified.
 10. `public static void checkoutFile(String commitId, String filename)` The
     method to handle `checkout -- [file name]` command and `checkout [commit id]
@@ -183,22 +183,25 @@ set is a reference to a file in the current `Commit`.
       `filename` does already exist in CWD, it will be overwritten.
 11. `public static void checkoutBranch(String branchName)` The method to handle
     `checkout [branch name]` command. It will do:
-    * If no branch with that name exists, print `No such branch exists`.
+    * If no branch with that name exists, print `No such branch exists` and
+      **RETURN**.
     * If the branch is the current branch, print `No need to checkout the
       current branch.` and **RETURN**.
-    * Read the current commit, the commit `branchName` references to and the
-      staging area.
-    * If there is a file in CWD not tracked by the current commit but tracked
-      by commit `branchName` references to, print `There is an untracked file in
-      the way; delete it, or add and commit it first.` and **RETURN**.
-    * Switch to the given branch by calling `setCurrentBranch`.
-    * Takes all files in the commit at the head of the given branch, and puts
-      them in CWD, overwriting the versions of the files that are already there
-      if they exist.
-12. `public static void status()` The method to handle `status` command. It
+    * Read the latest commit of the given branch.
+    * Call `checkoutCommit` to checkout the files in the given branch.
+    * If checkout commit success, switch the current branch to the given
+      branch.
+12. `public static void reset(String commitId)` The method to handle `reset
+    [commit id]`. It will do:
+    * Check if the given id is abbreviated. If is, extend it to the full id.
+    * Call `checkoutCommit`.
+    * If checkout commit success, remove the files tracked by the current
+      commit but not tracked by the given commit. Then point the head of
+      the current branch to the given commit.
+13. `public static void status()` The method to handle `status` command. It
     will do:
-    * Reads the staging area.
-    * Prints `stagingArea.toString()`. The `StagingArea` class will handle the
+    * Read the staging area.
+    * Print `stagingArea.toString()`. The `StagingArea` class will handle the
       reading and formatting of status of the repository.
 
 #### Important helper methods
@@ -229,6 +232,17 @@ set is a reference to a file in the current `Commit`.
    1. The file is tracked by the current commit. The file is deleted but not
       added to the staging area for removal.   
    2. The file is added to the staging area but deleted.
+6. `private static boolean checkoutCommit(String commitId)` The helper method
+   for `checkout [branch name]` command and `reset [commit id]` command.
+   * To `checkout commit` is to copy all the files tracked by the specified
+     commit to the CWD. If there is a file in CWD share the same name to a file
+     tracked by the specified commit, it will be overwritten except the failure
+     case (see below).
+   * Failure case: An untracked (i.e. not staged or tracked by the current
+     commit) file in CWD would be overwritten.
+7. `private static String extendAbbreviatedId(String abbreviatedId)` The helper
+   method for `checkout [commit id] -- [file name]` command and `reset`
+   command. It will extend the abbreviated id to the full id.
 
 ### Commit
 

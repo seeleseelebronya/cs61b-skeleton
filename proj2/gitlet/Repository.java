@@ -360,48 +360,59 @@ public class Repository {
         writeContents(join(CWD, filename), fileContent);
     }
 
-    /** Switch the current branch to the given branch. Takes all files in the
-     * commit at the head of the given branch, and puts them in the working
-     * directory, overwriting the versions of the files that are already there
-     * if they exist. If no branch with that name exists, print {@code No such
-     * branch exists.} If that branch is the current branch, print {@code No
-     * need to checkout the current branch.} If a working file is untracked in
-     * the current branch and would be overwritten by the checkout, print
-     * {@code There is an untracked file in the way; delete it, or add and
-     * commit it first}. After switching branch, the staging area will be
-     * cleared.
+    /**
+     * Tries to checkout the latest commit (see {@link #checkoutCommit(
+     * String)}) in the given branch. An error message will be printed
+     * if the given branch does not exist.
+     *
+     * @param branchName The name of branch.
      */
     public static void checkoutBranch(String branchName) {
+        if (branchName.equals(currentBranchName())) {
+            System.out.println("No need to checkout the current branch.");
+            return;
+        }
+
         File specifiedBranchHead = join(HEADS_DIR, branchName);
         if (!specifiedBranchHead.exists()) {
             System.out.println("No such branch exists.");
             return;
         }
 
-        if (branchName.equals(currentBranchName())) {
-            System.out.println("No need to checkout the current branch.");
+        String commitId = readContentsAsString(specifiedBranchHead);
+        if (!checkoutCommit(commitId)) {
             return;
         }
 
-        StagingArea s = StagingArea.readStagingArea();
+        setCurrentBranch(branchName);
+    }
+
+    /**
+     * Tries to checkout the given commit (see {@link #checkoutCommit(String)})
+     * and removes the tracked files (in current commit) not tracked by the
+     * given commit.
+     *
+     * @param commitId The (abbreviated) id of the commit.
+     */
+    public static void reset(String commitId) {
+        if (commitId.length() < UID_LENGTH) {
+            commitId = extendAbbreviatedId(commitId);
+        }
+
+        if (!checkoutCommit(commitId)) {
+            return;
+        }
+
         Commit currentCommit = Commit.readCommit(currentCommitId());
-
-        String specifiedCommitId = readContentsAsString(specifiedBranchHead);
-        Commit specifiedCommit = Commit.readCommit(specifiedCommitId);
-
+        Commit specifiedCommit = Commit.readCommit(commitId);
         for (String filename : Objects.requireNonNull(plainFilenamesIn(CWD))) {
-            if (!currentCommit.tracks(filename) &&
-                    specifiedCommit.tracks(filename) &&
-                    !s.fileIsStagedToBeTracked(filename)) {
-                System.out.println("There is an untracked file in the way; delete it, or add and commit it first.");
-                return;
+            if (currentCommit.tracks(filename) &&
+                    !specifiedCommit.tracks(filename)) {
+                restrictedDelete(join(CWD, filename));
             }
         }
 
-        specifiedCommit.writeTrackedFilesToCWD();
-        setCurrentBranch(branchName);
-        s.clear();
-        s.writeToFile();
+        writeContents(currentBranchHeadFile(), specifiedCommit.hash());
     }
 
     /** Prints out the current status of this repository. */
@@ -490,5 +501,48 @@ public class Repository {
             }
         }
         return null;
+    }
+
+    /**
+     * Tries to checkout the commit with the given commit id (not abbreviate).
+     * If the commit does not exist, an error message will be printed. If there
+     * is a file tracked by the specified commit but not tracked by the current
+     * commit, an error message will be printed and nothing will be changed.
+     * If checkout success, the staging area will be cleared.
+     * <p>
+     *     Note: To {@code checkout} is to copy all tracked files in the given
+     *     branch to the CWD.
+     * </p>
+     * <p>
+     *     Note: The head will NOT be set to the given commit at all!
+     * </p>
+     *
+     * @param commitId The id of the commit.
+     * @return {@code true} if checkout success, otherwise {@code false}.
+     */
+    private static boolean checkoutCommit(String commitId) {
+        StagingArea s = StagingArea.readStagingArea();
+        Commit currentCommit = Commit.readCommit(currentCommitId());
+        Commit specifiedCommit;
+        try {
+            specifiedCommit = Commit.readCommit(commitId);
+        } catch (IllegalArgumentException e) {
+            System.out.println("No commit with that id exists.");
+            return false;
+        }
+
+        for (String filename : Objects.requireNonNull(plainFilenamesIn(CWD))) {
+            if (!currentCommit.tracks(filename) &&
+                    specifiedCommit.tracks(filename) &&
+                    !s.fileIsStagedToBeTracked(filename)) {
+                System.out.println("There is an untracked file in the way; delete it, or add and commit it first.");
+                return false;
+            }
+        }
+
+        specifiedCommit.writeTrackedFilesToCWD();
+        s.clear();
+        s.writeToFile();
+        return true;
     }
 }

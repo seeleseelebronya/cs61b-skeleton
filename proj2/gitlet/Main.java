@@ -71,6 +71,11 @@ public class Main {
                     Repository.checkoutFile(args[3], args[1]);
                 }
                 break;
+            case "reset":
+                validateArgNum(args, new int[]{2});
+                checkInitialized();
+                Repository.reset(args[1]);
+                break;
             case "status":
                 validateArgNum(args, new int[]{1});
                 checkInitialized();
