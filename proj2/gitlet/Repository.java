@@ -1,7 +1,9 @@
 package gitlet;
 
 import java.io.File;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 import static gitlet.Utils.*;
 
@@ -104,16 +106,48 @@ public class Repository {
      * @param filename The name of file.
      * @exception IllegalArgumentException Throws if the file does not exist.
      */
-    public static boolean fileIsModifiedInCWD(String filename) {
-        Commit currentCommit = Commit.readCommit(currentCommitId());
-        StagingArea stagingArea = StagingArea.readStagingArea();
-
+    public static boolean fileIsModifiedInCWD(String filename,
+            StagingArea stagingArea, Commit currentCommit) {
         if (currentCommit.fileIsModified(filename) &&
-                !stagingArea.fileHasStagedToBeTracked(filename)) {
+                !stagingArea.fileIsStagedToBeTracked(filename)) {
             return true;
         }
 
         return stagingArea.fileIsStagedAndModified(filename);
+    }
+
+    /**
+     * Returns a set view of files that id deleted in CWD.
+     * There are two scenarios the given file is "deleted in CWD":
+     * <p>
+     *     1. The file is tracked by the current commit. The file is deleted
+     *     but not added to the staging area for removal.
+     * </p>
+     * <p>
+     *     2. The file is added to the staging area but deleted.
+     * </p>
+     *
+     * @param currentCommit The current commit.
+     * @param stagingArea The staging area.
+     */
+    public static Set<String> DeletedFilesInCWD(
+            StagingArea stagingArea, Commit currentCommit) {
+        Set<String> returnSet = new HashSet<>();
+
+        for (String filename : currentCommit.getTrackedFiles()) {
+            if (!join(CWD, filename).exists() &&
+                    !stagingArea.fileIsStagedForRemoval(filename)) {
+                returnSet.add(filename);
+            }
+        }
+
+        for (String filename : stagingArea.getAddedFiles().keySet()) {
+            if (!join(CWD, filename).exists()) {
+                returnSet.add(filename);
+            }
+        }
+
+        return returnSet;
     }
 
     // ====================== methods to handle commands ======================
@@ -336,7 +370,7 @@ public class Repository {
         for (String filename : Objects.requireNonNull(plainFilenamesIn(CWD))) {
             if (!currentCommit.tracks(filename) &&
                     specifiedCommit.tracks(filename) &&
-                    !s.fileHasStagedToBeTracked(filename)) {
+                    !s.fileIsStagedToBeTracked(filename)) {
                 System.out.println("There is an untracked file in the way; delete it, or add and commit it first.");
                 return;
             }
@@ -346,6 +380,12 @@ public class Repository {
         setCurrentBranch(branchName);
         s.clear();
         s.writeToFile();
+    }
+
+    /** Prints out the current status of this repository. */
+    public static void status() {
+        StagingArea stagingArea = StagingArea.readStagingArea();
+        System.out.println(stagingArea.toString());
     }
 
     // ======================== private methods ========================

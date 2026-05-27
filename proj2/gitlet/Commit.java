@@ -5,6 +5,7 @@ import java.io.Serializable;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
@@ -85,6 +86,11 @@ public class Commit implements Serializable {
     /** Returns the message of this commit. */
     public String getMessage() {
         return _message;
+    }
+
+    /** Returns a set view of the names of files tracked by this commit. */
+    public Set<String> getTrackedFiles() {
+        return _trackedFiles.keySet();
     }
 
     /**

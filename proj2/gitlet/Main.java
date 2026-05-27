@@ -66,6 +66,11 @@ public class Main {
                     Repository.checkoutFile(args[3], args[1]);
                 }
                 break;
+            case "status":
+                validateArgNum(args, new int[]{1});
+                checkInitialized();
+                Repository.status();
+                break;
             // TODO: FILL THE REST IN
             default:
                 System.out.println("No command with that name exists.");
