@@ -209,6 +209,20 @@ set is a reference to a file in the current `Commit`.
 3. `private static void printLogs(String hashOfCommit)` This method is used to
    print the current commit and it's first parent recursively. Assume that
    the given commit does exist.
+4. `public static boolean fileIsModifiedInCWD(String filename,
+            StagingArea stagingArea, Commit currentCommit)` The method to check
+   if the given file is modified. A file in CWD is "modified" if and only if
+   it matches one of these two scenarios below:
+   1. The file is tracked by the current commit, and it is modified but not
+      added to the staging area.
+   2. The file is added to the staging area but modified.
+5. `public static Set<String> DeletedFilesInCWD(StagingArea stagingArea,
+            Commit currentCommit)` The method to detect the deleted files. A
+   file in CWD is "deleted" if and only if it matches one of these two
+   scenarios below:
+   1. The file is tracked by the current commit. The file is deleted but not
+      added to the staging area for removal.   
+   2. The file is added to the staging area but deleted.
 
 ### Commit
 
@@ -231,7 +245,7 @@ set is a reference to a file in the current `Commit`.
    A commit message.
    
    ```
-2. `public String getHashOfFile(String filename)` Returns the hash of the
+2. `public String hashOfTrackedFile(String filename)` Returns the hash of the
    specified file that tracked in this commit. If the file is not tracked in
    this commit, returns `null`.
 3. `public String readFile(String filename)` Returns the file content, or `null`

@@ -212,7 +212,7 @@ public class StagingArea implements Serializable {
         }
 
         for (String filename : Repository.
-                DeletedFilesInCWD(this, currentCommit)) {
+                deletedFilesInCWD(this, currentCommit)) {
             filenames.add(filename + " (deleted)\n");
         }
 

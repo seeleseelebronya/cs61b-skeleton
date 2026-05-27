@@ -130,7 +130,7 @@ public class Repository {
      * @param currentCommit The current commit.
      * @param stagingArea The staging area.
      */
-    public static Set<String> DeletedFilesInCWD(
+    public static Set<String> deletedFilesInCWD(
             StagingArea stagingArea, Commit currentCommit) {
         Set<String> returnSet = new HashSet<>();
 
