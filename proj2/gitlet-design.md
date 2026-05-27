@@ -189,6 +189,11 @@ set is a reference to a file in the current `Commit`.
     * Takes all files in the commit at the head of the given branch, and puts
       them in CWD, overwriting the versions of the files that are already there
       if they exist.
+11. `public static void status()` The method to handle `status` command. It
+    will do:
+    * Reads the staging area.
+    * Prints `stagingArea.toString()`. The `StagingArea` class will handle the
+      reading and formatting of status of the repository.
 
 #### Important helper methods
 
@@ -244,20 +249,25 @@ set is a reference to a file in the current `Commit`.
 
 #### Non-static methods
 
-1. `public void add(String filename)` Adds the given files to the `addedFiles`
+1. `public String toString()` Overrides the `toString` method. Reads and
+   formats the status of the repository, including `Branches`, `Staged Files`
+   (i.e. files in `addedFiles`), `Removed Files` (i.e. files in
+   `stagedForRemoval`), `Modifications Not Staged For Commit` (including deleted
+   files and modified files) and `Untracked Files`.
+2. `public void add(String filename)` Adds the given files to the `addedFiles`
    in staging area. If the file does not exist, a `GitletException` will be
    thrown.
-2. `public String removeFromStanging(String filename)` Removes the given file
+3. `public String removeFromStanging(String filename)` Removes the given file
    from staging area (i.e. undo the `add` command). If the return value is not
    `null`, that means the specified file was added to the staging area before.
    If the return value is `null`, that means the specified file does not exist
    in `addedFiles` in staging area.
-3. `public void addToRemoval(String filename)` Add the given file to
+4. `public void addToRemoval(String filename)` Add the given file to
    `stagedForRemoval` in staging area (i.e. this file won't be tracked in the
    new commit). **ASSUME THAT THE SPECIFIED FILE IS TRACKED IN THE CURRENT
    COMMIT.**
-4. `public void clear()` Clears the staging area.
-5. `public void writeToFile()` Writes the staging area to the `INDEX` file.
+5. `public void clear()` Clears the staging area.
+6. `public void writeToFile()` Writes the staging area to the `INDEX` file.
 
 #### Static methods
 

@@ -2,6 +2,7 @@ package gitlet;
 
 import java.io.File;
 import java.io.Serializable;
+import java.util.Objects;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
@@ -31,9 +32,38 @@ public class StagingArea implements Serializable {
         _stagedForRemoval = new TreeSet<>();
     }
 
+    /**
+     * Reads and formats the {@code status} of the repository, including
+     * {@code Branches}, {@code Staged Files} (i.e. files in {@code
+     * _addedFiles}), {@code Removed Files} (i.e. files in {@code
+     * stagedForRemoval}), {@code Modifications Not Staged For Commit} (
+     * including deleted files and modified files) and `Untracked Files`.
+     *
+     * @return Returns the formatted {@code status} string.
+     */
+    @Override
+    public String toString() {
+        Commit currentCommit = Commit.readCommit(Repository.currentCommitId());
+        return formattedBranches() +
+                formattedStagedFiles() +
+                formattedRemovedFiles() +
+                formattedModifications(currentCommit) +
+                formattedModifications(currentCommit);
+    }
+
     /** Returns the addedFiles in the staging area. */
     public TreeMap<String, String> getAddedFiles() {
         return _addedFiles;
+    }
+
+    /**
+     * Returns the hash of the specified file that staged to be tracked.
+     * or {@code null} if the file is not tracked in this commit.
+     *
+     * @param filename The name of the file.
+     */
+    public String hashOfAddedFile(String filename) {
+        return _addedFiles.get(filename);
     }
 
     /** Returns the stagedForRemoval in the staging area. */
@@ -50,7 +80,7 @@ public class StagingArea implements Serializable {
      * Returns {@code true} if the file is added to be tracked in the new
      * commit, or {@code false} otherwise.
      */
-    public boolean hasAddedToBeTracked(String filename) {
+    public boolean fileHasStagedToBeTracked(String filename) {
         return _addedFiles.containsKey(filename);
     }
 
@@ -111,6 +141,12 @@ public class StagingArea implements Serializable {
         writeObject(Repository.INDEX, this);
     }
 
+    public boolean fileIsStagedAndModified(String filename) {
+        String hashOfGivenFile = Repository.hashOfFileInCWD(filename);
+        return fileHasStagedToBeTracked(filename) &&
+                !hashOfAddedFile(filename).equals(hashOfGivenFile);
+    }
+
     // ======================== static methods ========================
 
     /**
@@ -120,5 +156,70 @@ public class StagingArea implements Serializable {
      */
     public static StagingArea readStagingArea() {
         return readObject(Repository.INDEX, StagingArea.class);
+    }
+
+    // ======================== private methods ========================
+
+    /**
+     * Returns the formatted {@code Branches}, the current branch will be marked
+     * with a {@code *}.
+     */
+    private String formattedBranches() {
+        StringBuilder sb = new StringBuilder("=== Branches ===\n");
+        for (String branchName : Objects.requireNonNull(
+                plainFilenamesIn(Repository.HEADS_DIR))) {
+            if (branchName.equals(Repository.currentBranchName())) {
+                sb.append("*");
+            }
+            sb.append(branchName).append("\n");
+        }
+        return sb.toString();
+    }
+
+    /** Returns the formatted staged files. */
+    private String formattedStagedFiles() {
+        StringBuilder sb = new StringBuilder("=== Staged Files ===\n");
+        for (String filename : _addedFiles.keySet()) {
+            sb.append(filename).append("\n");
+        }
+        return sb.toString();
+    }
+
+    /** Returns the formatted removed files. */
+    private String formattedRemovedFiles() {
+        StringBuilder sb = new StringBuilder("=== Removed Files ===\n");
+        for (String filename : _stagedForRemoval) {
+            sb.append(filename).append("\n");
+        }
+        return sb.toString();
+    }
+
+    /** Returns the formatted modified files and deleted files */
+    private String formattedModifications(Commit currentCommit) {
+        StringBuilder sb = new StringBuilder(
+                "=== Modifications Not Staged For Commit ===");
+        for (String filename : Objects.requireNonNull(
+                plainFilenamesIn(Repository.CWD))) {
+            if (Repository.fileIsModifiedInCWD(filename)) {
+                sb.append(filename).append(" (modified)\n");
+            }
+        }
+
+        // TODO: add deleted files to SB.
+
+        return sb.toString();
+    }
+
+    /** Returns the formatted untracked files. */
+    private String formattedUntrackedFiles(Commit currentCommit) {
+        StringBuilder sb = new StringBuilder("=== Untracked Files ===\n");
+        for (String filename : Objects.requireNonNull(
+                plainFilenamesIn(Repository.CWD))) {
+            if (!currentCommit.tracks(filename) &&
+                    fileHasStagedToBeTracked(filename)) {
+                sb.append(filename).append("\n");
+            }
+        }
+        return sb.toString();
     }
 }

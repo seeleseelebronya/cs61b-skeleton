@@ -113,7 +113,7 @@ public class Commit implements Serializable {
      *
      * @param filename The name of the file.
      */
-    public String getHashOfFile(String filename) {
+    public String hashOfTrackedFile(String filename) {
         return _trackedFiles.get(filename);
     }
 
@@ -124,7 +124,7 @@ public class Commit implements Serializable {
      * @param filename The name of the file.
      */
     public String readFile(String filename) {
-        String fileId = getHashOfFile(filename);
+        String fileId = hashOfTrackedFile(filename);
         if (fileId == null) {
             return null;
         }
@@ -140,6 +140,14 @@ public class Commit implements Serializable {
         String hash= this.hash();
         writeObject(join(Repository.OBJECT_DIR, hash), this);
         writeContents(Repository.currentBranchHeadFile(), hash);
+    }
+
+    public boolean fileIsModified(String filename) {
+        if (!this.tracks(filename)) {
+            return false;
+        }
+        return !Repository.hashOfFileInCWD(filename).equals(
+                hashOfTrackedFile(filename));
     }
 
     // ======================== static methods ========================
@@ -163,9 +171,6 @@ public class Commit implements Serializable {
      * @param trackedFiles The new files will be tracked in this commit.
      */
     private void addNewTracks(TreeMap<String, String> trackedFiles) {
-        if (trackedFiles == null) {
-            return;
-        }
         _trackedFiles.putAll(trackedFiles);
     }
 
@@ -177,9 +182,6 @@ public class Commit implements Serializable {
      * @param stagedFroRemoval The files to be untracked in this commit.
      */
     private void StopTrackingFiles(TreeSet<String> stagedFroRemoval) {
-        if (stagedFroRemoval == null) {
-            return;
-        }
         for (String filename : stagedFroRemoval) {
             _trackedFiles.remove(filename);
         }

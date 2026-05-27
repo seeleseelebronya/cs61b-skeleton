@@ -294,7 +294,7 @@ public class Repository {
         for (String filename : Objects.requireNonNull(plainFilenamesIn(CWD))) {
             if (!currentCommit.tracks(filename) &&
                     specifiedCommit.tracks(filename) &&
-                    !s.hasAddedToBeTracked(filename)) {
+                    !s.fileHasStagedToBeTracked(filename)) {
                 System.out.println("There is an untracked file in the way; delete it, or add and commit it first.");
                 return;
             }
@@ -304,6 +304,32 @@ public class Repository {
         setCurrentBranch(branchName);
         s.clear();
         s.writeToFile();
+    }
+
+    public static String contentOfFileInCWD(String filename) {
+        return readContentsAsString(join(CWD, filename));
+    }
+
+    public static String hashOfFileInCWD(String filename) {
+        return sha1(contentOfFileInCWD(filename));
+    }
+
+    /**
+     * TODO
+     *
+     * @param filename The name of file.
+     * @exception IllegalArgumentException Throws if the file does not exist.
+     */
+    public static boolean fileIsModifiedInCWD(String filename) {
+        Commit currentCommit = Commit.readCommit(currentCommitId());
+        StagingArea stagingArea = StagingArea.readStagingArea();
+
+        if (currentCommit.fileIsModified(filename) &&
+                !stagingArea.fileHasStagedToBeTracked(filename)) {
+            return true;
+        }
+
+        return stagingArea.fileIsStagedAndModified(filename);
     }
 
     // ======================== private methods ========================
