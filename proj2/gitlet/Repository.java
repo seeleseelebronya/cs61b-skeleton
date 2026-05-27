@@ -191,6 +191,35 @@ public class Repository {
     }
 
     /**
+     * Iterates in {@code OBJECTS_DIR} and prints the ids of all commits that
+     * matched the message. If no commit is matched, an error message will be
+     * printed.
+     *
+     * @param expectedCommitMessage The message of commit.
+     */
+    public static void find(String expectedCommitMessage) {
+        boolean matched = false;
+        for (String hashCode : Objects.requireNonNull(
+                plainFilenamesIn(OBJECT_DIR))) {
+            Commit commit;
+            try {
+                commit = Commit.readCommit(hashCode);
+            } catch (IllegalArgumentException e) {
+                continue;
+            }
+
+            if (commit.getMessage().equals(expectedCommitMessage)) {
+                matched = true;
+                System.out.println(commit.hash());
+            }
+        }
+
+        if (!matched) {
+            System.out.println("Found no commit with that message.");
+        }
+    }
+
+    /**
      * Create a new branch with the given name, and point it at the current
      * head commit. This command does NOT immediately switch to the newly
      * created branch (just as in real Git). If a branch with the given name

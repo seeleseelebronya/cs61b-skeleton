@@ -82,6 +82,11 @@ public class Commit implements Serializable {
         return _hashOfParents;
     }
 
+    /** Returns the message of this commit. */
+    public String getMessage() {
+        return _message;
+    }
+
     /**
      * Return {@code true} if this commit tracks the given file, otherwise
      * {@code false}.

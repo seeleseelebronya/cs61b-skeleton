@@ -74,10 +74,10 @@ written into the file in Java's file manipulation.
 
 This class represent to the repository's staging area, which stores the added
 files and files will be untracked in the new commit. The information of staging
-area is read/write from/to the `INDEX` file in `Repository` class. A `TreeMap` 
+area is read/write from/to the `INDEX` file in `Repository` class. A `TreeMap`
 is used to store the added files, including its name and hash of its content.
 So if user `add`s the same file, the `TreeMap` will deal with it automatically.
-A `TreeSet` is used to store the names of untracked files. Each name in this 
+A `TreeSet` is used to store the names of untracked files. Each name in this
 set is a reference to a file in the current `Commit`.
 
 #### Fields
@@ -151,14 +151,19 @@ set is a reference to a file in the current `Commit`.
     * Iterates in `OBJECTS_DIR`, catches the exceptions to avoid reading blobs
       in `OBJECTS_DIR`.
     * For each commit in commits, print it out immediately.
-7. `public static void branch(String branchName)` The method to handle `branch`
+7. `public staitc void find(String commitMessage)` The command to handle `find`
+   commit. It will do:
+    * Iterates commits like `globalLog`, bug if matches the message, the commit
+      id will be printed.
+    * If no commit is matched, print `Found no commit with that message.`
+8. `public static void branch(String branchName)` The method to handle `branch`
    command. It will do:
-   * Call the `createNewBrach` method in `Repository` class to try to create
-     the new branch and catch the `GitletException`.
-     > Note: The head will *not* set to the new branch like Git.
-   * If the `GitletException` is caught, the method will print `A branch with
+    * Call the `createNewBrach` method in `Repository` class to try to create
+      the new branch and catch the `GitletException`.
+      > Note: The head will *not* set to the new branch like Git.
+    * If the `GitletException` is caught, the method will print `A branch with
       that name already exists.`
-8. `public static void checkoutFile(String commitId, String filename)` The
+9. `public static void checkoutFile(String commitId, String filename)` The
    method to handle `checkout -- [file name]` command and `checkout [commit id]
    -- [file name]` command. It will do:
     * If the `commitId` is `null`, set `commitId` to the id of the current
@@ -170,8 +175,8 @@ set is a reference to a file in the current `Commit`.
       print `File does not exist in that commit.` and **RETURN**.
     * The specified file will be copied to the CWD. If a file with the name
       `filename` does already exist in CWD, it will be overwritten.
-9. `public static void checkoutBranch(String branchName)` The method to handle
-   `checkout [branch name]` command. It will do:
+10. `public static void checkoutBranch(String branchName)` The method to handle
+    `checkout [branch name]` command. It will do:
     * If no branch with that name exists, print `No such branch exists`.
     * If the branch is the current branch, print `No need to checkout the
       current branch.` and **RETURN**.
@@ -286,7 +291,7 @@ CWD                             <==== Whatever the current working directory is.
 
 ### Initialize
 
-When initializing the repository, all the directories in the directory 
+When initializing the repository, all the directories in the directory
 structure will be created. An initial commit will be stored in the `objects`
 folder. The default head (branch) `master` will be created in `heads` folder.
 The `master` head reference to the initial commit. The `HEAD` file stores

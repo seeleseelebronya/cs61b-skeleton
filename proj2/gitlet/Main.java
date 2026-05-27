@@ -43,6 +43,11 @@ public class Main {
                 checkInitialized();
                 Repository.globalLog();
                 break;
+            case "find":
+                validateArgNum(args, new int[]{2});
+                checkInitialized();
+                Repository.find(args[1]);
+                break;
             case "branch":
                 validateArgNum(args, new int[]{2});
                 checkInitialized();
@@ -90,8 +95,9 @@ public class Main {
      * Checks if the given arg is equals to the expected value. If not equals,
      * an error message "{@code Incorrect operands.}" will be printed and THE
      * PROGRAM WILL EXIT.
-     * @param arg
-     * @param expect
+     *
+     * @param arg The arg to be checked.
+     * @param expect The expected content of arg.
      */
     private static void checkArg(String arg, String expect) {
         if (!arg.equals(expect)) {
