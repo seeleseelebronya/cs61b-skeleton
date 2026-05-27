@@ -53,6 +53,11 @@ public class Main {
                 checkInitialized();
                 Repository.branch(args[1]);
                 break;
+            case "rm-branch":
+                validateArgNum(args, new int[]{2});
+                checkInitialized();
+                Repository.rmBranch(args[1]);
+                break;
             case "checkout":
                 validateArgNum(args, new int[]{2, 3, 4});
                 checkInitialized();

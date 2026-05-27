@@ -311,6 +311,26 @@ public class Repository {
     }
 
     /**
+     * Try to remove the specified branch. If the specified branch is the
+     * current branch or the specified branch does not exist, nothing will
+     * be changed and an error message will be printed.
+     */
+    public static void rmBranch(String branchName) {
+        if (branchName.equals(currentBranchName())) {
+            System.out.println("Cannot remove the current branch.");
+            return;
+        }
+
+        File givenBranchHead = join(HEADS_DIR, branchName);
+        if (!givenBranchHead.exists()) {
+            System.out.println("A branch with that name does not exist.");
+            return;
+        }
+
+        givenBranchHead.delete();
+    }
+
+    /**
      * Copies the specified file tracked in specified commit to the CWD.
      * If the specified commit is {@code null}, sets it to the current
      * commit. If the specified file or the specified commit do not exist,

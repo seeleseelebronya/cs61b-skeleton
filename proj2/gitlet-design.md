@@ -163,9 +163,15 @@ set is a reference to a file in the current `Commit`.
       > Note: The head will *not* set to the new branch like Git.
     * If the `GitletException` is caught, the method will print `A branch with
       that name already exists.`
-9. `public static void checkoutFile(String commitId, String filename)` The
-   method to handle `checkout -- [file name]` command and `checkout [commit id]
-   -- [file name]` command. It will do:
+9. `public static void rmBranch` The method to handle `rm-branch` command. It
+   will do:
+    * Checks if the specified branch is the current branch or does not exist.
+      The current branch can't be removed.
+    * Removes the header of the specified branch. Commits in the branch won't
+      be modified.
+10. `public static void checkoutFile(String commitId, String filename)` The
+    method to handle `checkout -- [file name]` command and `checkout [commit id]
+    -- [file name]` command. It will do:
     * If the `commitId` is `null`, set `commitId` to the id of the current
       commit.
     * If no commit with the given id exists, print `No commit with that id
@@ -175,7 +181,7 @@ set is a reference to a file in the current `Commit`.
       print `File does not exist in that commit.` and **RETURN**.
     * The specified file will be copied to the CWD. If a file with the name
       `filename` does already exist in CWD, it will be overwritten.
-10. `public static void checkoutBranch(String branchName)` The method to handle
+11. `public static void checkoutBranch(String branchName)` The method to handle
     `checkout [branch name]` command. It will do:
     * If no branch with that name exists, print `No such branch exists`.
     * If the branch is the current branch, print `No need to checkout the
@@ -189,7 +195,7 @@ set is a reference to a file in the current `Commit`.
     * Takes all files in the commit at the head of the given branch, and puts
       them in CWD, overwriting the versions of the files that are already there
       if they exist.
-11. `public static void status()` The method to handle `status` command. It
+12. `public static void status()` The method to handle `status` command. It
     will do:
     * Reads the staging area.
     * Prints `stagingArea.toString()`. The `StagingArea` class will handle the
