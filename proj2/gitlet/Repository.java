@@ -372,6 +372,9 @@ public class Repository {
     public static void checkoutBranch(String branchName) {
         File specifiedBranchHead = join(HEADS_DIR, branchName);
         if (!specifiedBranchHead.exists()) {
+            if (branchName.length() < 40) {
+                // TODO
+            }
             System.out.println("No such branch exists.");
             return;
         }
@@ -474,5 +477,15 @@ public class Repository {
         }
 
         printLogs(parents[0]);
+    }
+
+    private String extendAbbreviatedId(String abbreviatedId) {
+        for (String id : Objects.requireNonNull(
+                plainFilenamesIn(OBJECT_DIR))) {
+            if (id.startsWith(abbreviatedId)) {
+                return id;
+            }
+        }
+        return null;
     }
 }
