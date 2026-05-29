@@ -4,8 +4,8 @@
 
 ## Classes and Data Structures
 
-> The `TreeMap`/`TreeSet` instead of `HashMap`/`HashSet` is used in data
-> structure in this project because the order of things in a `HashMap`/
+> The `TreeMap`/`TreeSet` instead of `HashMap`/`HashSet` is used for
+> persistence in this project because the order of things in a `HashMap`/
 > `HashSet` is *not* deterministic. So I just simply choose the `Tree`
 > collections to avoid potential problems in serializing and deserializing.
 
@@ -88,6 +88,15 @@ set is a reference to a file in the current `Commit`.
 2. `private TreeSet<String> stagedForRemoval` The Map contains the name of
    files that tracked by the current commit but will be untracked in the new
    commit.
+
+### MergeHelper
+
+This class is a static class provides methods for the `merge` commit, including
+the method to find latest common ancestor of two branches.
+
+### Fields
+
+There is no field in this class.
 
 ## Algorithms
 
@@ -203,6 +212,35 @@ set is a reference to a file in the current `Commit`.
     * Read the staging area.
     * Print `stagingArea.toString()`. The `StagingArea` class will handle the
       reading and formatting of status of the repository.
+14. `public static void merge(String branchName)` The method to handle `merge`
+    command. It will do:
+    * Check if the given branch is the current branch.
+    * Check if the given branch does exist.
+    * Read the staging area and check if the repository has changed (i.e. the
+      stating area is not empty, both in added files and removal.
+    * Find the latest common ancestor (a.k.a. the split point).
+    * Check if the given branch is an ancestor of the current branch or vise
+      versa.
+    * Create two buffers for files. For each file in the union of CWD, current
+      branch, given branch and the split point, continue with these steps below:
+      1. If the file have been modified in the given branch since the split
+         point, but not modified in the current branch since the split point,
+         checked out it from the commit at the front of the given branch to
+         the *written buffer*.
+      2. If the file was not present at the split point and is present only in
+         the given branch, it will be checked out from the commit at the front
+         of the given branch to staged buffer.
+      3. If the file presents at the split point, unmodified in the current
+         branch, and absent in the given branch, it will be added to *removed
+         (and untracked) buffer*.
+      4. If the file is modified in different ways in the current and given
+         branches, it will be merged and added to *written buffer*.
+    * For each file in *written buffer* and *removed buffer*, if the file is
+      untracked in the current commit. An error message will be printed and
+      nothing will be changed.
+    * Write the files in the *written buffer* to CWD. Remove the files in the
+      *removed buffer*.
+    * Print a message. if there was any conflict file, print an extra message.
 
 #### Important helper methods
 
@@ -256,7 +294,9 @@ set is a reference to a file in the current `Commit`.
 
 #### Non-static methods
 
-1. `public String toString()` Overrides the `toString` method, the return String
+1. `public int compareTo(Commit commit)` Overrides the `compareTo` method.
+   Compares the timestamp of this commit to the timestamp of the given commit.
+2. `public String toString()` Overrides the `toString` method, the return String
    is formatted as below:
    ```
    ===
@@ -265,12 +305,12 @@ set is a reference to a file in the current `Commit`.
    A commit message.
    
    ```
-2. `public String hashOfTrackedFile(String filename)` Returns the hash of the
+3. `public String hashOfTrackedFile(String filename)` Returns the hash of the
    specified file that tracked in this commit. If the file is not tracked in
    this commit, returns `null`.
-3. `public String readFile(String filename)` Returns the file content, or `null`
+4. `public String readFile(String filename)` Returns the file content, or `null`
    if the file is not tracked by this commit.
-4. `public void writeToFileAndUpdateHead()` Write this commit to `OBJECT_DIR`
+5. `public void writeToFileAndUpdateHead()` Write this commit to `OBJECT_DIR`
    with the file name that is the hash of this commit and update the current
    head. Assume that the branch head file does exist.
 
@@ -307,6 +347,19 @@ set is a reference to a file in the current `Commit`.
 
 1. `public static StagingArea readStagingArea()` Reads the staging area from
    the `INDEX` file.
+
+### MergeHelper
+
+#### Static methods
+
+1. `public static String latestCommonAncestor(String branch1, String branch2)`
+   Finds the *latest common ancestor* of the given branches. This method find
+   the ancestors of each branch respectively, then takes the intersection of
+   two ancestors sets. Finally returns the latest common ancestor of two
+   branches. `TreeSet` is used here to find the max item in the set easily.
+2. `public static boolean fileIsModified(String filename, String branch1,
+            String branch2)` Checks if the file is modified in branch2 since
+   branch1.
 
 ## Persistence
 

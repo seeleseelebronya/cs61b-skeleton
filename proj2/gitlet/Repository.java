@@ -94,9 +94,10 @@ public class Repository {
     }
 
     /**
+     * Checks if the file is modified since the given commit.
      * There are two scenarios the given file is "modified in CWD":
      * <p>
-     *     1. The file is tracked by the current commit. The file is modified
+     *     1. The file is tracked by the given commit. The file is modified
      *     but not added to the staging area.
      * </p>
      * <p>
@@ -104,11 +105,13 @@ public class Repository {
      * </p>
      *
      * @param filename The name of file.
+     * @param stagingArea The staging area.
+     * @param givenCommit The given commit.
      * @exception IllegalArgumentException Throws if the file does not exist.
      */
     public static boolean fileIsModifiedInCWD(String filename,
-            StagingArea stagingArea, Commit currentCommit) {
-        if (currentCommit.fileIsModified(filename) &&
+            StagingArea stagingArea, Commit givenCommit) {
+        if (givenCommit.fileIsModified(filename) &&
                 !stagingArea.fileIsStagedToBeTracked(filename)) {
             return true;
         }
@@ -117,24 +120,25 @@ public class Repository {
     }
 
     /**
-     * Returns a set view of files that id deleted in CWD.
+     * Returns a set view of files that deleted in CWD since the given
+     * branch.
      * There are two scenarios the given file is "deleted in CWD":
      * <p>
-     *     1. The file is tracked by the current commit. The file is deleted
+     *     1. The file is tracked by the given commit, and it is deleted
      *     but not added to the staging area for removal.
      * </p>
      * <p>
      *     2. The file is added to the staging area but deleted.
      * </p>
      *
-     * @param currentCommit The current commit.
      * @param stagingArea The staging area.
+     * @param givenCommit The given commit.
      */
     public static Set<String> deletedFilesInCWD(
-            StagingArea stagingArea, Commit currentCommit) {
+            StagingArea stagingArea, Commit givenCommit) {
         Set<String> returnSet = new HashSet<>();
 
-        for (String filename : currentCommit.getTrackedFiles()) {
+        for (String filename : givenCommit.getTrackedFiles()) {
             if (!join(CWD, filename).exists() &&
                     !stagingArea.fileIsStagedForRemoval(filename)) {
                 returnSet.add(filename);

@@ -24,7 +24,7 @@ import static gitlet.Utils.*;
  *
  * @author seeleseelebronya
  */
-public class Commit implements Serializable {
+public class Commit implements Comparable<Commit>, Serializable {
     /** The message of this Commit. */
     private final String _message;
 
@@ -32,7 +32,7 @@ public class Commit implements Serializable {
     private final Instant _timestamp;
 
     /** The mapping of file names (key) and file contents (value). */
-    private TreeMap<String, String> _trackedFiles;
+    private final TreeMap<String, String> _trackedFiles;
 
     /** The hash code of the parents commit of this commit. */
     private final String[] _hashOfParents;
@@ -55,6 +55,15 @@ public class Commit implements Serializable {
         _trackedFiles = parent._trackedFiles;
         this.addNewTracks(s.getAddedFiles());
         this.StopTrackingFiles(s.getStagedForRemoval());
+    }
+
+    /**
+     * Compares the timestamp of this commit with the timestamp of the given
+     * commit.
+     */
+    @Override
+    public int compareTo(Commit commit) {
+        return this._timestamp.compareTo(commit._timestamp);
     }
 
     /** Returns formatted commit string. */
