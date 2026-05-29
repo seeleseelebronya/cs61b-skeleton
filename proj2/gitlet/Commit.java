@@ -57,6 +57,23 @@ public class Commit implements Comparable<Commit>, Serializable {
         this.StopTrackingFiles(s.getStagedForRemoval());
     }
 
+    /** Instantiate a commit base on two branches (i.e. merge two branches). */
+    public Commit(String givenBranchName, String currentBranchName) {
+        _timestamp = Instant.now();
+
+        _hashOfParents = new String[2];
+        _hashOfParents[0] = Repository.latestCommitIdOf(givenBranchName);
+        _hashOfParents[1] = Repository.latestCommitIdOf(currentBranchName);
+
+        Commit given = readCommit(_hashOfParents[0]);
+        Commit current = readCommit(_hashOfParents[1]);
+        _trackedFiles = current._trackedFiles;
+        _trackedFiles.putAll(given._trackedFiles);
+
+        _message = "Merged " + givenBranchName +
+                " into " + currentBranchName + ".";
+    }
+
     /**
      * Compares the timestamp of this commit with the timestamp of the given
      * commit.

@@ -234,10 +234,9 @@ There is no field in this class.
          branch, and absent in the given branch, it will be added to *removed
          (and untracked) buffer*.
       4. If the file is modified in different ways in the current and given
-         branches, it will be merged and added to *written buffer*.
-    * For each file in *written buffer* and *removed buffer*, if the file is
-      untracked in the current commit. An error message will be printed and
-      nothing will be changed.
+         branches, it will be merged and added to *staged buffer*.
+    * For each file in all buffers, if the file is untracked in the current
+      commit. An error message will be printed and nothing will be changed.
     * Write the files in the *written buffer* to CWD. Remove the files in the
       *removed buffer*.
     * Print a message. if there was any conflict file, print an extra message.

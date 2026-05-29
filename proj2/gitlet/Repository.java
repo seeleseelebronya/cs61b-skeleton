@@ -5,6 +5,7 @@ import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
 
+import static gitlet.MergeHelper.*;
 import static gitlet.Utils.*;
 
 /**
@@ -63,6 +64,18 @@ public class Repository {
         return join(HEADS_DIR, currentBranchName());
     }
 
+    /**
+     * Returns the id of the latest commit of the given branch.
+     *
+     * @param branchName The name of the branch.
+     * @exception IllegalArgumentException Throws if the branch does not exist.
+     */
+    public static String latestCommitIdOf(String branchName) {
+        File branchHead = join(HEADS_DIR, branchName);
+        return readContentsAsString(branchHead);
+    }
+
+    /** Returns the id of the current commit. */
     public static String currentCommitId() {
         return readContentsAsString(currentBranchHeadFile());
     }
@@ -425,6 +438,115 @@ public class Repository {
         System.out.println(stagingArea.toString());
     }
 
+    /**
+     * Tries to merge the given commit and the current commit.
+     *
+     * <p> File modifying in CWD: </p>
+     * <p>
+     *     1. Any files that have been modified in the given branch since the
+     *        split point, but not modified in the current branch since the
+     *        split point will be changed to their versions in the given
+     *        branch.
+     * </p>
+     * <p>
+     *     2. Any files that were not present at the split point and are
+     *        present only in the given branch will be checked out and staged.
+     * </p>
+     * <p>
+     *     3. Any files present at the split point, unmodified in the current
+     *        branch, and absent in the given branch will be removed (and
+     *        untracked).
+     * </p>
+     * <p>
+     *     4. Any files modified in different ways in the current and given
+     *        branches are in conflict. The file will be replaced by the
+     *        contents of two versions of the file.
+     * </p>
+     *
+     * <p> Failure Cases: </p>
+     * <p> 1. The given branch is the current branch. </p>
+     * <p> 2. The given branch does not exist. </p>
+     * <p> 3. There are any files in the staging area. </p>
+     * <p>
+     *     4. The given branch is an ancestor of the current branch or vise
+     *        versa.
+     * </p>
+     * <p> 5. A file untracked by CWD would be written or deleted. </p>
+     *
+     * @param branchName The name of the branch.
+     */
+    public static void merge(String branchName) {
+        if (branchName.equals(currentBranchName())) {
+            System.out.println("Cannot merge a branch with itself.");
+            return;
+        }
+
+        if (!join(HEADS_DIR, branchName).exists()) {
+            System.out.println("A branch with that name does not exist.");
+            return;
+        }
+
+        StagingArea stagingArea = StagingArea.readStagingArea();
+        if(stagingArea.hasChanges()) {
+            System.out.println("You have uncommitted changes.");
+            return;
+        }
+
+        String splitPointId = latestCommonAncestor(
+                currentBranchName(), branchName);
+        if (splitPointId.equals(branchName)) {
+            System.out.println("Given branch is an ancestor of the current branch.");
+            return;
+        }
+        if (splitPointId.equals(currentCommitId())) {
+            reset(latestCommitIdOf(branchName));
+            System.out.println("Current branch fast-forwarded.");
+            return;
+        }
+
+        Commit current = Commit.readCommit(currentCommitId());
+        Commit given = Commit.readCommit(latestCommitIdOf(branchName));
+        Commit splitPoint = Commit.readCommit(splitPointId);
+        MergeBuffer buffer = new MergeBuffer();
+        boolean hasConflict = false;
+        for (String filename : allFiles(current, given, splitPoint)) {
+            if (fileIsModified(filename, splitPoint, given) &&
+                    current.tracks(filename) &&
+                    !fileIsModified(filename, splitPoint, current)) {
+                buffer.written.put(filename, given.readFile(filename));
+            } else if (!splitPoint.tracks(filename) &&
+                    !current.tracks(filename) && given.tracks(filename)) {
+                buffer.staged.put(filename, given.readFile(filename));
+            } else if (splitPoint.tracks(filename) &&
+                    !fileIsModified(filename, splitPoint, current) &&
+                    !given.tracks(filename)) {
+                buffer.removed.put(filename, null);
+            } else if (fileIsModified(filename, splitPoint, given) &&
+                    fileIsModified(filename, splitPoint, current) &&
+                    !given.readFile(filename).equals(
+                            current.readFile(filename))) {
+                String newContent = mergeConflictFiles(current.readFile(filename),
+                        given.readFile(filename));
+                buffer.staged.put(filename, newContent);
+                hasConflict = true;
+            }
+        }
+
+        for (String filename : buffer) {
+            if (!current.tracks(filename)) {
+                System.out.println("There is an untracked file in the way; delete it, or add and commit it first.");
+                return;
+            }
+        }
+
+        buffer.saveChanges(stagingArea);
+        Commit mergeCommit = new Commit(branchName, currentBranchName());
+        mergeCommit.writeToFileAndUpdateHead();
+        if (hasConflict) {
+            System.out.println("Encountered a merge conflict.");
+        }
+    }
+
     // ======================== private methods ========================
 
     /** Makes new directories that needed to initialize the repo. */
@@ -548,5 +670,24 @@ public class Repository {
         s.clear();
         s.writeToFile();
         return true;
+    }
+
+    /**
+     * A helper method of {@link #merge(String)}.
+     * Get all filenames in the current branch, the given branch and the split
+     * point.
+     *
+     * @param current The current commit.
+     * @param given The latest commit of the given branch.
+     * @param splitPoint The split point of the current branch and the given
+     *                   branch.
+     */
+    private static Set<String> allFiles(Commit current, Commit given,
+            Commit splitPoint) {
+        HashSet<String> allFiles = new HashSet<>();
+        allFiles.addAll(current.getTrackedFiles());
+        allFiles.addAll(given.getTrackedFiles());
+        allFiles.addAll(splitPoint.getTrackedFiles());
+        return allFiles;
     }
 }
