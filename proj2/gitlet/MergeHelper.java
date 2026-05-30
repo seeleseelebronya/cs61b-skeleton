@@ -38,16 +38,16 @@ public class MergeHelper {
          * @param stagingArea The staging area.
          */
         public void saveChanges(StagingArea stagingArea) {
-            for (Map.Entry<String, String> file: written.entrySet()) {
+            for (Map.Entry<String, String> file : written.entrySet()) {
                 writeContents(join(CWD, file.getKey()), file.getValue());
             }
 
-            for (Map.Entry<String, String> file: removed.entrySet()) {
+            for (Map.Entry<String, String> file : removed.entrySet()) {
                 restrictedDelete(join(CWD, file.getKey()));
                 rm(file.getKey());
             }
 
-            for (Map.Entry<String, String> file: staged.entrySet()) {
+            for (Map.Entry<String, String> file : staged.entrySet()) {
                 writeContents(join(CWD, file.getKey()), file.getValue());
                 stagingArea.add(file.getKey());
             }
@@ -85,8 +85,8 @@ public class MergeHelper {
     }
 
     /**
-     * Returns the latest common ancestor of the given two branches.
-     * Assume that both of the given two branches do exist.
+     * Returns the latest common ancestor of the given two branches. Assume that
+     * both of the given two branches do exist.
      */
     public static String latestCommonAncestor(String branch1, String branch2) {
         // Tree set is used here so that we can find the latest commit in the
@@ -125,15 +125,15 @@ public class MergeHelper {
      * <p>{@code >>>>>>>}</p>
      */
     public static String mergeConflictFiles(String inCurrent, String inBranch) {
-        return "<<<<<<< HEAD\n" + inCurrent + "=======\n" +
-                inBranch + ">>>>>>>\n";
+        return "<<<<<<< HEAD\n" + inCurrent + "=======\n" + inBranch
+                + ">>>>>>>\n";
     }
 
     // ======================== private methods ========================
 
     /**
-     * Returns a set view of the ancestors of the given commit.
-     * Assume that the given branch does exist.
+     * Returns a set view of the ancestors of the given commit. Assume that the
+     * given branch does exist.
      */
     private static TreeSet<String> ancestors(String branchName) {
         String latestCommitIdOfBranch = readContentsAsString(
@@ -144,8 +144,8 @@ public class MergeHelper {
     }
 
     /**
-     * Search all the ancestors of the given commit with DFS.
-     * Assume that the given return set and commit does exist.
+     * Search all the ancestors of the given commit with DFS. Assume that the
+     * given return set and commit does exist.
      *
      * @param returnSet The set to add ancestors of the given commit.
      * @param commitId The id of the commit.

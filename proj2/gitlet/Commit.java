@@ -16,10 +16,10 @@ import static gitlet.Utils.*;
  *
  * <p>
  * A commit is a combination of a message, the timestamp and the references to
- * objects (files), including the name of file and the hash code of it's content.
- * It also contains the hash code of it's parent (commit). I use hash code
- * instead of references because the object that the reference correspond to
- * will be also written into the file in Java's file manipulation.
+ * objects (files), including the name of file and the hash code of it's
+ * content. It also contains the hash code of it's parent (commit). I use hash
+ * code instead of references because the object that the reference correspond
+ * to will be also written into the file in Java's file manipulation.
  * </p>
  *
  * @author seeleseelebronya
@@ -54,7 +54,7 @@ public class Commit implements Comparable<Commit>, Serializable {
         Commit parent = readCommit(hashOfParent);
         _trackedFiles = parent._trackedFiles;
         this.addNewTracks(s.getAddedFiles());
-        this.StopTrackingFiles(s.getStagedForRemoval());
+        this.stopTrackingFiles(s.getStagedForRemoval());
     }
 
     /** Instantiate a commit base on two branches (i.e. merge two branches). */
@@ -70,8 +70,8 @@ public class Commit implements Comparable<Commit>, Serializable {
         _trackedFiles = current._trackedFiles;
         _trackedFiles.putAll(given._trackedFiles);
 
-        _message = "Merged " + givenBranchName +
-                " into " + currentBranchName + ".";
+        _message = "Merged " + givenBranchName + " into " + currentBranchName
+                + ".";
     }
 
     /**
@@ -92,11 +92,7 @@ public class Commit implements Comparable<Commit>, Serializable {
                 "E MMM d HH:mm:ss yyyy Z").withZone(ZoneId.systemDefault());
         String date = formatter.format(_timestamp);
 
-        return String.format(
-                "===\n" +
-                "commit %s\n" +
-                "Date: %s\n" +
-                "%s\n",
+        return String.format("===\n" + "commit %s\n" + "Date: %s\n" + "%s\n",
                 commitId, date, _message);
     }
 
@@ -140,8 +136,8 @@ public class Commit implements Comparable<Commit>, Serializable {
     }
 
     /**
-     * Returns the hash of the specified file that tracked in this commit,
-     * or {@code null} if the file is not tracked in this commit.
+     * Returns the hash of the specified file that tracked in this commit, or
+     * {@code null} if the file is not tracked in this commit.
      *
      * @param filename The name of the file.
      */
@@ -169,7 +165,7 @@ public class Commit implements Comparable<Commit>, Serializable {
      * the branch head file does exist.
      */
     public void writeToFileAndUpdateHead() {
-        String hash= this.hash();
+        String hash = this.hash();
         writeObject(join(Repository.OBJECT_DIR, hash), this);
         writeContents(Repository.currentBranchHeadFile(), hash);
     }
@@ -188,7 +184,7 @@ public class Commit implements Comparable<Commit>, Serializable {
      * Returns the commit from file with the given commit id.
      *
      * @param commitId The id of the commit.
-     * @exception IllegalArgumentException Throws if the commit does not exist.
+     * @throws IllegalArgumentException Throws if the commit does not exist.
      */
     public static Commit readCommit(String commitId) {
         return readObject(join(Repository.OBJECT_DIR, commitId), Commit.class);
@@ -197,8 +193,8 @@ public class Commit implements Comparable<Commit>, Serializable {
     // ======================== private methods ========================
 
     /**
-     * Adds all the files in the given {@code trackedFiles} to this commit.
-     * If the {@code tracked Files} is {@code null}, nothing will be changed.
+     * Adds all the files in the given {@code trackedFiles} to this commit. If
+     * the {@code tracked Files} is {@code null}, nothing will be changed.
      *
      * @param trackedFiles The new files will be tracked in this commit.
      */
@@ -208,12 +204,12 @@ public class Commit implements Comparable<Commit>, Serializable {
 
     /**
      * Removes all the files in the given {@code stagedFroRemoval} from this
-     * commit.
-     * If the {@code stagedFroRemoval} is {@code null}, nothing will be changed.
+     * commit. If the {@code stagedFroRemoval} is {@code null}, nothing will be
+     * changed.
      *
      * @param stagedFroRemoval The files to be untracked in this commit.
      */
-    private void StopTrackingFiles(TreeSet<String> stagedFroRemoval) {
+    private void stopTrackingFiles(TreeSet<String> stagedFroRemoval) {
         for (String filename : stagedFroRemoval) {
             _trackedFiles.remove(filename);
         }

@@ -1,19 +1,22 @@
 package gitlet;
 
-/** Driver class for Gitlet, a subset of the Git version-control system.
- *  @author seeleseelebronya
+/**
+ * Driver class for Gitlet, a subset of the Git version-control system.
+ *
+ * @author seeleseelebronya
  */
 public class Main {
 
-    /** Usage: java gitlet.Main ARGS, where ARGS contains
-     *  {@code <COMMAND> <OPERAND1> <OPERAND2> ...}
+    /**
+     * Usage: java gitlet.Main ARGS, where ARGS contains
+     * {@code <COMMAND> <OPERAND1> <OPERAND2> ...}
      */
     public static void main(String[] args) {
         if (args.length == 0) {
             System.out.println("Please enter a command.");
             System.exit(0);
         }
-        switch(args[0]) {
+        switch (args[0]) {
             case "init":
                 validateArgNum(args, new int[]{1});
                 Repository.init();

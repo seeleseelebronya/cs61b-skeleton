@@ -15,11 +15,12 @@ import static gitlet.Utils.*;
  * <p>
  * This class represent to the repository's staging area, which stores the added
  * files and files will be untracked in the new commit. The information of
- * staging area is read/write from/to the `INDEX` file in `Repository` class. A
- * `TreeMap` is used to store the added files, including its name and hash of
- * its content. So if user `add`s the same file, the `TreeMap` will deal with it
- * automatically. A `TreeSet` is used to store the names of untracked files.
- * Each name in this set is a reference to a file in the current `Commit`.
+ * staging area is read/write from/to the {@code INDEX} file in
+ * {@code Repository} class. A {@code TreeMap} is used to store the added files,
+ * including its name and hash of its content. So if user {@code add}s the same
+ * file, the {@code TreeMap} will deal with it automatically. A {@code TreeSet}
+ * is used to store the names of untracked files. Each name in this set is a
+ * reference to a file in the current {@code Commit}.
  * </p>
  *
  * @author seeleseelebronya
@@ -35,9 +36,9 @@ public class StagingArea implements Serializable {
 
     /**
      * Reads and formats the {@code status} of the repository, including
-     * {@code Branches}, {@code Staged Files} (i.e. files in {@code
-     * _addedFiles}), {@code Removed Files} (i.e. files in {@code
-     * stagedForRemoval}), {@code Modifications Not Staged For Commit} (
+     * {@code Branches}, {@code Staged Files} (i.e. files in
+     * {@code _addedFiles}), {@code Removed Files} (i.e. files in
+     * {@code stagedForRemoval}), {@code Modifications Not Staged For Commit} (
      * including deleted files and modified files) and `Untracked Files`.
      *
      * @return Returns the formatted {@code status} string.
@@ -45,11 +46,9 @@ public class StagingArea implements Serializable {
     @Override
     public String toString() {
         Commit currentCommit = Commit.readCommit(Repository.currentCommitId());
-        return formattedBranches() + "\n" +
-                formattedStagedFiles() + "\n" +
-                formattedRemovedFiles() + "\n" +
-                formattedModifications(currentCommit) + "\n" +
-                formattedUntrackedFiles(currentCommit);
+        return formattedBranches() + "\n" + formattedStagedFiles() + "\n"
+                + formattedRemovedFiles() + "\n" + formattedModifications(
+                currentCommit) + "\n" + formattedUntrackedFiles(currentCommit);
     }
 
     /** Returns the addedFiles in the staging area. */
@@ -58,8 +57,8 @@ public class StagingArea implements Serializable {
     }
 
     /**
-     * Returns the hash of the specified file that staged to be tracked.
-     * or {@code null} if the file is not tracked in this commit.
+     * Returns the hash of the specified file that staged to be tracked. or
+     * {@code null} if the file is not tracked in this commit.
      *
      * @param filename The name of the file.
      */
@@ -86,8 +85,8 @@ public class StagingArea implements Serializable {
     }
 
     /**
-     * Returns {@code true} if the file is added for removal in the new
-     * commit, or {@code false} otherwise.
+     * Returns {@code true} if the file is added for removal in the new commit,
+     * or {@code false} otherwise.
      */
     public boolean fileIsStagedForRemoval(String filename) {
         return _stagedForRemoval.contains(filename);
@@ -98,7 +97,7 @@ public class StagingArea implements Serializable {
      * file.
      *
      * @param filename The name of the file.
-     * @exception IllegalArgumentException Throw if the file doesn't exist.
+     * @throws IllegalArgumentException Throw if the file doesn't exist.
      */
     public void add(String filename) {
         String contentOfFile = Repository.contentOfFileInCWD(filename);
@@ -147,8 +146,8 @@ public class StagingArea implements Serializable {
 
     public boolean fileIsStagedAndModified(String filename) {
         String hashOfGivenFile = Repository.hashOfFileInCWD(filename);
-        return fileIsStagedToBeTracked(filename) &&
-                !hashOfAddedFile(filename).equals(hashOfGivenFile);
+        return fileIsStagedToBeTracked(filename) && !hashOfAddedFile(
+                filename).equals(hashOfGivenFile);
     }
 
     // ======================== static methods ========================
@@ -156,7 +155,7 @@ public class StagingArea implements Serializable {
     /**
      * Returns the staging area stored in the repository.
      *
-     * @exception IllegalArgumentException Throws if the file does not exist.
+     * @throws IllegalArgumentException Throws if the file does not exist.
      */
     public static StagingArea readStagingArea() {
         return readObject(Repository.INDEX, StagingArea.class);
@@ -211,8 +210,8 @@ public class StagingArea implements Serializable {
             }
         }
 
-        for (String filename : Repository.
-                deletedFilesInCWD(this, currentCommit)) {
+        for (String filename : Repository.deletedFilesInCWD(this,
+                currentCommit)) {
             filenames.add(filename + " (deleted)\n");
         }
 
@@ -229,8 +228,8 @@ public class StagingArea implements Serializable {
         StringBuilder sb = new StringBuilder("=== Untracked Files ===\n");
         for (String filename : Objects.requireNonNull(
                 plainFilenamesIn(Repository.CWD))) {
-            if (!currentCommit.tracks(filename) &&
-                    !fileIsStagedToBeTracked(filename)) {
+            if (!currentCommit.tracks(filename) && !fileIsStagedToBeTracked(
+                    filename)) {
                 sb.append(filename).append("\n");
             }
         }

@@ -14,11 +14,10 @@ import static gitlet.Utils.*;
  * <p>
  * This is where the main logic of the program will live. This file will handle
  * all of the command by reading/writing from/to the current file, setting up
- * persistence, and additional error checking.
- * This class will also create the {@code .gitlet} folder in CWD where we store
- * the state of repo for persistence.
- * This class defers all object specific logic to other classes, such as
- * {@code Commit}.
+ * persistence, and additional error checking. This class will also create the
+ * {@code .gitlet} folder in CWD where we store the state of repo for
+ * persistence. This class defers all object specific logic to other classes,
+ * such as {@code Commit}.
  * </p>
  *
  * @author seeleseelebronya
@@ -68,7 +67,7 @@ public class Repository {
      * Returns the id of the latest commit of the given branch.
      *
      * @param branchName The name of the branch.
-     * @exception IllegalArgumentException Throws if the branch does not exist.
+     * @throws IllegalArgumentException Throws if the branch does not exist.
      */
     public static String latestCommitIdOf(String branchName) {
         File branchHead = join(HEADS_DIR, branchName);
@@ -88,44 +87,46 @@ public class Repository {
         return GITLET_DIR.exists();
     }
 
-    /** Returns the content of given file in CWD.
+    /**
+     * Returns the content of given file in CWD.
      *
      * @param filename The name of file.
-     * @exception IllegalArgumentException Throws if the file does not exist.
+     * @throws IllegalArgumentException Throws if the file does not exist.
      */
     public static String contentOfFileInCWD(String filename) {
         return readContentsAsString(join(CWD, filename));
     }
 
-    /** Returns the hash of given file in CWD.
+    /**
+     * Returns the hash of given file in CWD.
      *
      * @param filename The name of file.
-     * @exception IllegalArgumentException Throws if the file does not exist.
+     * @throws IllegalArgumentException Throws if the file does not exist.
      */
     public static String hashOfFileInCWD(String filename) {
         return sha1(contentOfFileInCWD(filename));
     }
 
     /**
-     * Checks if the file is modified since the given commit.
-     * There are two scenarios the given file is "modified in CWD":
+     * Checks if the file is modified since the given commit. There are two
+     * scenarios the given file is "modified in CWD":
      * <p>
-     *     1. The file is tracked by the given commit. The file is modified
-     *     but not added to the staging area.
+     * 1. The file is tracked by the given commit. The file is modified but not
+     * added to the staging area.
      * </p>
      * <p>
-     *     2. The file is added to the staging area but modified.
+     * 2. The file is added to the staging area but modified.
      * </p>
      *
      * @param filename The name of file.
      * @param stagingArea The staging area.
      * @param givenCommit The given commit.
-     * @exception IllegalArgumentException Throws if the file does not exist.
+     * @throws IllegalArgumentException Throws if the file does not exist.
      */
     public static boolean fileIsModifiedInCWD(String filename,
             StagingArea stagingArea, Commit givenCommit) {
-        if (givenCommit.fileIsModified(filename) &&
-                !stagingArea.fileIsStagedToBeTracked(filename)) {
+        if (givenCommit.fileIsModified(filename)
+                && !stagingArea.fileIsStagedToBeTracked(filename)) {
             return true;
         }
 
@@ -133,27 +134,26 @@ public class Repository {
     }
 
     /**
-     * Returns a set view of files that deleted in CWD since the given
-     * branch.
+     * Returns a set view of files that deleted in CWD since the given branch.
      * There are two scenarios the given file is "deleted in CWD":
      * <p>
-     *     1. The file is tracked by the given commit, and it is deleted
-     *     but not added to the staging area for removal.
+     * 1. The file is tracked by the given commit, and it is deleted but not
+     * added to the staging area for removal.
      * </p>
      * <p>
-     *     2. The file is added to the staging area but deleted.
+     * 2. The file is added to the staging area but deleted.
      * </p>
      *
      * @param stagingArea The staging area.
      * @param givenCommit The given commit.
      */
-    public static Set<String> deletedFilesInCWD(
-            StagingArea stagingArea, Commit givenCommit) {
+    public static Set<String> deletedFilesInCWD(StagingArea stagingArea,
+            Commit givenCommit) {
         Set<String> returnSet = new HashSet<>();
 
         for (String filename : givenCommit.getTrackedFiles()) {
-            if (!join(CWD, filename).exists() &&
-                    !stagingArea.fileIsStagedForRemoval(filename)) {
+            if (!join(CWD, filename).exists()
+                    && !stagingArea.fileIsStagedForRemoval(filename)) {
                 returnSet.add(filename);
             }
         }
@@ -176,7 +176,9 @@ public class Repository {
      */
     public static void init() {
         if (isInitialized()) {
-            System.out.println("A Gitlet version-control system already exists in the current directory.");
+            System.out.println(
+                    "A Gitlet version-control system already exists in the "
+                            + "current directory.");
             return;
         }
 
@@ -189,10 +191,10 @@ public class Repository {
 
     /**
      * Adds the specified file to the staging area. If the file is not exist,
-     * The method will print an error message "{@code File does not exist}"
-     * and return. If the file is in the current commit and not changed, the
-     * method will do nothing and return. Assume that the {@code INDEX} file
-     * is already exist.
+     * The method will print an error message "{@code File does not exist}" and
+     * return. If the file is in the current commit and not changed, the method
+     * will do nothing and return. Assume that the {@code INDEX} file is already
+     * exist.
      *
      * @param filename The file that will be added.
      */
@@ -235,9 +237,9 @@ public class Repository {
     }
 
     /**
-     * Untracks the file or undo {@code add} command with the added file.
-     * If the file is neither staged nor tracked by the head commit, an error
-     * message will be printed.
+     * Untracks the file or undo {@code add} command with the added file. If the
+     * file is neither staged nor tracked by the head commit, an error message
+     * will be printed.
      *
      * @param filename The name of the file.
      */
@@ -246,7 +248,7 @@ public class Repository {
         if (s.removeFromStaging(filename) != null) {
             s.writeToFile();
             return;
-       }
+        }
 
         String currentCommitId = currentCommitId();
         Commit currentCommit = Commit.readCommit(currentCommitId);
@@ -313,11 +315,11 @@ public class Repository {
     }
 
     /**
-     * Create a new branch with the given name, and point it at the current
-     * head commit. This command does NOT immediately switch to the newly
-     * created branch (just as in real Git). If a branch with the given name
-     * already exist, an error message {@code A branch with that name already
-     * exists.} will be printed.
+     * Create a new branch with the given name, and point it at the current head
+     * commit. This command does NOT immediately switch to the newly created
+     * branch (just as in real Git). If a branch with the given name already
+     * exist, an error message {@code A branch with that name already exists.}
+     * will be printed.
      */
     public static void branch(String branchName) {
         try {
@@ -329,8 +331,8 @@ public class Repository {
 
     /**
      * Try to remove the specified branch. If the specified branch is the
-     * current branch or the specified branch does not exist, nothing will
-     * be changed and an error message will be printed.
+     * current branch or the specified branch does not exist, nothing will be
+     * changed and an error message will be printed.
      */
     public static void rmBranch(String branchName) {
         if (branchName.equals(currentBranchName())) {
@@ -348,15 +350,15 @@ public class Repository {
     }
 
     /**
-     * Copies the specified file tracked in specified commit to the CWD.
-     * If the specified commit is {@code null}, sets it to the current
-     * commit. If the specified file or the specified commit do not exist,
-     * an error message will be printed and nothing will be changed.
+     * Copies the specified file tracked in specified commit to the CWD. If the
+     * specified commit is {@code null}, sets it to the current commit. If the
+     * specified file or the specified commit do not exist, an error message
+     * will be printed and nothing will be changed.
      */
     public static void checkoutFile(String filename, String commitId) {
         if (commitId == null) {
             commitId = currentCommitId();
-        } else if (commitId.length() < UID_LENGTH){
+        } else if (commitId.length() < UID_LENGTH) {
             commitId = extendAbbreviatedId(commitId);
         }
 
@@ -378,9 +380,9 @@ public class Repository {
     }
 
     /**
-     * Tries to checkout the latest commit (see {@link #checkoutCommit(
-     * String)}) in the given branch. An error message will be printed
-     * if the given branch does not exist.
+     * Tries to checkout the latest commit (see
+     * {@link #checkoutCommit(String)}) in the given branch. An error message
+     * will be printed if the given branch does not exist.
      *
      * @param branchName The name of branch.
      */
@@ -423,8 +425,8 @@ public class Repository {
         Commit currentCommit = Commit.readCommit(currentCommitId());
         Commit specifiedCommit = Commit.readCommit(commitId);
         for (String filename : Objects.requireNonNull(plainFilenamesIn(CWD))) {
-            if (currentCommit.tracks(filename) &&
-                    !specifiedCommit.tracks(filename)) {
+            if (currentCommit.tracks(filename) && !specifiedCommit.tracks(
+                    filename)) {
                 restrictedDelete(join(CWD, filename));
             }
         }
@@ -443,24 +445,22 @@ public class Repository {
      *
      * <p> File modifying in CWD: </p>
      * <p>
-     *     1. Any files that have been modified in the given branch since the
-     *        split point, but not modified in the current branch since the
-     *        split point will be changed to their versions in the given
-     *        branch.
+     * 1. Any files that have been modified in the given branch since the split
+     * point, but not modified in the current branch since the split point will
+     * be changed to their versions in the given branch.
      * </p>
      * <p>
-     *     2. Any files that were not present at the split point and are
-     *        present only in the given branch will be checked out and staged.
+     * 2. Any files that were not present at the split point and are present
+     * only in the given branch will be checked out and staged.
      * </p>
      * <p>
-     *     3. Any files present at the split point, unmodified in the current
-     *        branch, and absent in the given branch will be removed (and
-     *        untracked).
+     * 3. Any files present at the split point, unmodified in the current
+     * branch, and absent in the given branch will be removed (and untracked).
      * </p>
      * <p>
-     *     4. Any files modified in different ways in the current and given
-     *        branches are in conflict. The file will be replaced by the
-     *        contents of two versions of the file.
+     * 4. Any files modified in different ways in the current and given branches
+     * are in conflict. The file will be replaced by the contents of two
+     * versions of the file.
      * </p>
      *
      * <p> Failure Cases: </p>
@@ -468,8 +468,7 @@ public class Repository {
      * <p> 2. The given branch does not exist. </p>
      * <p> 3. There are any files in the staging area. </p>
      * <p>
-     *     4. The given branch is an ancestor of the current branch or vise
-     *        versa.
+     * 4. The given branch is an ancestor of the current branch or vise versa.
      * </p>
      * <p> 5. A file untracked by CWD would be written or deleted. </p>
      *
@@ -487,15 +486,16 @@ public class Repository {
         }
 
         StagingArea stagingArea = StagingArea.readStagingArea();
-        if(stagingArea.hasChanges()) {
+        if (stagingArea.hasChanges()) {
             System.out.println("You have uncommitted changes.");
             return;
         }
 
-        String splitPointId = latestCommonAncestor(
-                currentBranchName(), branchName);
+        String splitPointId = latestCommonAncestor(currentBranchName(),
+                branchName);
         if (splitPointId.equals(branchName)) {
-            System.out.println("Given branch is an ancestor of the current branch.");
+            System.out.println(
+                    "Given branch is an ancestor of the current branch.");
             return;
         }
         if (splitPointId.equals(currentCommitId())) {
@@ -510,23 +510,22 @@ public class Repository {
         MergeBuffer buffer = new MergeBuffer();
         boolean hasConflict = false;
         for (String filename : allFiles(current, given, splitPoint)) {
-            if (fileIsModified(filename, splitPoint, given) &&
-                    current.tracks(filename) &&
-                    !fileIsModified(filename, splitPoint, current)) {
+            if (fileIsModified(filename, splitPoint, given) && current.tracks(
+                    filename) && !fileIsModified(filename, splitPoint,
+                    current)) {
                 buffer.written.put(filename, given.readFile(filename));
-            } else if (!splitPoint.tracks(filename) &&
-                    !current.tracks(filename) && given.tracks(filename)) {
+            } else if (!splitPoint.tracks(filename) && !current.tracks(filename)
+                    && given.tracks(filename)) {
                 buffer.staged.put(filename, given.readFile(filename));
-            } else if (splitPoint.tracks(filename) &&
-                    !fileIsModified(filename, splitPoint, current) &&
-                    !given.tracks(filename)) {
+            } else if (splitPoint.tracks(filename) && !fileIsModified(filename,
+                    splitPoint, current) && !given.tracks(filename)) {
                 buffer.removed.put(filename, null);
-            } else if (fileIsModified(filename, splitPoint, given) &&
-                    fileIsModified(filename, splitPoint, current) &&
-                    !given.readFile(filename).equals(
-                            current.readFile(filename))) {
-                String newContent = mergeConflictFiles(current.readFile(filename),
-                        given.readFile(filename));
+            } else if (fileIsModified(filename, splitPoint, given)
+                    && fileIsModified(filename, splitPoint, current)
+                    && !given.readFile(filename).equals(
+                    current.readFile(filename))) {
+                String newContent = mergeConflictFiles(
+                        current.readFile(filename), given.readFile(filename));
                 buffer.staged.put(filename, newContent);
                 hasConflict = true;
             }
@@ -534,7 +533,9 @@ public class Repository {
 
         for (String filename : buffer) {
             if (!current.tracks(filename)) {
-                System.out.println("There is an untracked file in the way; delete it, or add and commit it first.");
+                System.out.println(
+                        "There is an untracked file in the way; delete it, or"
+                                + " add and commit it first.");
                 return;
             }
         }
@@ -572,10 +573,10 @@ public class Repository {
 
     /**
      * Create a new branch, which's head references to the current commit. If
-     * the branch {@code branchName} does already exist, a new {@code
-     * GitletException} will be thrown. If the {@code HEAD} file does not exist,
-     * an initial commit will be created, and it will serve as the current
-     * commit.
+     * the branch {@code branchName} does already exist, a new
+     * {@code GitletException} will be thrown. If the {@code HEAD} file does not
+     * exist, an initial commit will be created, and it will serve as the
+     * current commit.
      *
      * @param branchName The name of the new branch.
      */
@@ -620,8 +621,7 @@ public class Repository {
      * not matched.
      */
     private static String extendAbbreviatedId(String abbreviatedId) {
-        for (String id : Objects.requireNonNull(
-                plainFilenamesIn(OBJECT_DIR))) {
+        for (String id : Objects.requireNonNull(plainFilenamesIn(OBJECT_DIR))) {
             if (id.startsWith(abbreviatedId)) {
                 return id;
             }
@@ -633,14 +633,14 @@ public class Repository {
      * Tries to checkout the commit with the given commit id (not abbreviate).
      * If the commit does not exist, an error message will be printed. If there
      * is a file tracked by the specified commit but not tracked by the current
-     * commit, an error message will be printed and nothing will be changed.
-     * If checkout success, the staging area will be cleared.
+     * commit, an error message will be printed and nothing will be changed. If
+     * checkout success, the staging area will be cleared.
      * <p>
-     *     Note: To {@code checkout} is to copy all tracked files in the given
-     *     branch to the CWD.
+     * Note: To {@code checkout} is to copy all tracked files in the given
+     * branch to the CWD.
      * </p>
      * <p>
-     *     Note: The head will NOT be set to the given commit at all!
+     * Note: The head will NOT be set to the given commit at all!
      * </p>
      *
      * @param commitId The id of the commit.
@@ -658,10 +658,11 @@ public class Repository {
         }
 
         for (String filename : Objects.requireNonNull(plainFilenamesIn(CWD))) {
-            if (!currentCommit.tracks(filename) &&
-                    specifiedCommit.tracks(filename) &&
-                    !s.fileIsStagedToBeTracked(filename)) {
-                System.out.println("There is an untracked file in the way; delete it, or add and commit it first.");
+            if (!currentCommit.tracks(filename) && specifiedCommit.tracks(
+                    filename) && !s.fileIsStagedToBeTracked(filename)) {
+                System.out.println(
+                        "There is an untracked file in the way; delete it, or"
+                                + " add and commit it first.");
                 return false;
             }
         }
@@ -673,14 +674,13 @@ public class Repository {
     }
 
     /**
-     * A helper method of {@link #merge(String)}.
-     * Get all filenames in the current branch, the given branch and the split
-     * point.
+     * A helper method of {@link #merge(String)}. Get all filenames in the
+     * current branch, the given branch and the split point.
      *
      * @param current The current commit.
      * @param given The latest commit of the given branch.
      * @param splitPoint The split point of the current branch and the given
-     *                   branch.
+     * branch.
      */
     private static Set<String> allFiles(Commit current, Commit given,
             Commit splitPoint) {

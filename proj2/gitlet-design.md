@@ -290,6 +290,8 @@ There is no field in this class.
 2. `public Commit(String message, StagingArea s, String hashOfParent)` Create a
    new commit based on the current commit with the given `message` and staging
    area.
+3. `public Commit(String givenBranchName, String currentBranchName)` Create 
+   a new commit based on two branches (i.e. merge the given commits).
 
 #### Non-static methods
 
@@ -359,6 +361,10 @@ There is no field in this class.
 2. `public static boolean fileIsModified(String filename, String branch1,
             String branch2)` Checks if the file is modified in branch2 since
    branch1.
+
+### MergeBuffer
+
+TODO: A subclass in `MergeHelper` to temperately store the changes.
 
 ## Persistence
 
