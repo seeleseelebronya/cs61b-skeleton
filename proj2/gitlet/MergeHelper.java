@@ -124,8 +124,8 @@ public class MergeHelper {
      * the absent files and files should be removed.
      */
     public static void saveChangesOfMerge(StagingArea stagingArea) {
-        for (Map.Entry<String, String> file : stagingArea.getAddedFiles()
-                .entrySet()) {
+        for (Map.Entry<String, String> file
+                :stagingArea.getAddedFiles().entrySet()) {
             String fileContent = readContentsAsString(
                     join(OBJECT_DIR, file.getValue()));
             writeContents(join(CWD, file.getKey()), fileContent);
