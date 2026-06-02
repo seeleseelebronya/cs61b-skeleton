@@ -669,6 +669,9 @@ public class Repository {
             }
         }
 
+        for (String filename : currentCommit.getTrackedFiles()) {
+            restrictedDelete(filename);
+        }
         specifiedCommit.writeTrackedFilesToCWD();
         s.clear();
         s.writeToFile();
