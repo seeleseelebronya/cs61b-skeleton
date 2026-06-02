@@ -5,6 +5,7 @@ import java.io.Serializable;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
@@ -62,21 +63,22 @@ public class Commit implements Comparable<Commit>, Serializable {
      *
      * @param givenBranchName The name of the given branch.
      * @param currentBranchName The name of the current branch.
-     * @param untrackedFiles The files to be untracked in this commit.
+     * @param stagingArea The staging area storing the changes.
      */
     public Commit(String givenBranchName, String currentBranchName,
-            Set<String> untrackedFiles) {
+            StagingArea stagingArea) {
         _timestamp = Instant.now();
 
         _hashOfParents = new String[2];
-        _hashOfParents[0] = Repository.latestCommitIdOf(givenBranchName);
-        _hashOfParents[1] = Repository.latestCommitIdOf(currentBranchName);
+        _hashOfParents[0] = Repository.latestCommitIdOf(currentBranchName);
+        _hashOfParents[1] = Repository.latestCommitIdOf(givenBranchName);
 
-        Commit given = readCommit(_hashOfParents[0]);
-        Commit current = readCommit(_hashOfParents[1]);
+        Commit current = readCommit(_hashOfParents[0]);
+        Commit given = readCommit(_hashOfParents[1]);
         _trackedFiles = current._trackedFiles;
         _trackedFiles.putAll(given._trackedFiles);
-        for (String filename : untrackedFiles) {
+        _trackedFiles.putAll(stagingArea.getAddedFiles());
+        for (String filename : stagingArea.getStagedForRemoval()) {
             _trackedFiles.remove(filename);
         }
 
@@ -222,6 +224,21 @@ public class Commit implements Comparable<Commit>, Serializable {
     private void stopTrackingFiles(TreeSet<String> stagedFroRemoval) {
         for (String filename : stagedFroRemoval) {
             _trackedFiles.remove(filename);
+        }
+    }
+
+    /**
+     * Tracks the given files and writes them to {@code OBJECT_DIR}.
+     *
+     * @param mergedFiles The map with files' name as keys and contents as
+     * values.
+     */
+    private void trackingMergedFiles(Map<String, String> mergedFiles) {
+        for (Map.Entry<String, String> file : mergedFiles.entrySet()) {
+            String fileContent = file.getValue();
+            String hashOfFile = sha1(fileContent);
+            _trackedFiles.put(file.getKey(), hashOfFile);
+            writeContents(join(Repository.OBJECT_DIR, hashOfFile), fileContent);
         }
     }
 }

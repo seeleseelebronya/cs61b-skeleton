@@ -1,10 +1,6 @@
 package gitlet;
 
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Iterator;
 import java.util.Map;
-import java.util.Set;
 import java.util.TreeSet;
 
 import static gitlet.Repository.*;
@@ -17,98 +13,6 @@ import static gitlet.Utils.*;
  * constructor.
  */
 public class MergeHelper {
-    /**
-     * A buffer to temperately stores the files to be written, removed (and
-     * untracked), staged or absent (untracked). The key is the name of the file
-     * and the value is the content (not the hash) of the file.
-     */
-    public static class MergeBuffer implements Iterable<String> {
-        HashMap<String, String> written;
-        HashSet<String> removed;
-        HashMap<String, String> staged;
-        HashSet<String> absent;
-
-        public MergeBuffer() {
-            written = new HashMap<>();
-            removed = new HashSet<>();
-            staged = new HashMap<>();
-            absent = new HashSet<>();
-        }
-
-        /**
-         * Gets all the files to be untracked (removed and absent in the merge
-         * commit).
-         */
-        public Set<String> filesShouldBeUntracked() {
-            Set<String> returnSet = new HashSet<>();
-            returnSet.addAll(removed);
-            returnSet.addAll(absent);
-            return returnSet;
-        }
-
-        /**
-         * Saves all the changes (written, removed and staged) except absent in
-         * the buffer to the CWD.
-         * <p>
-         * Written: writing the files to the CWD.
-         * </p>
-         * <p>
-         * Removed: removing the files in the CWD. (Untracking is not
-         * implemented in this method.)
-         * </p>
-         * <p>
-         * Staged: writing the files to the CWD and staging them. (The staging
-         * area will NOT be written to the file in this method).
-         * </p>
-         *
-         * @param stagingArea The staging area.
-         */
-        public void saveChanges(StagingArea stagingArea) {
-            for (Map.Entry<String, String> file : written.entrySet()) {
-                writeContents(join(CWD, file.getKey()), file.getValue());
-            }
-
-            for (String filename : removed) {
-                restrictedDelete(join(CWD, filename));
-            }
-
-            for (Map.Entry<String, String> file : staged.entrySet()) {
-                writeContents(join(CWD, file.getKey()), file.getValue());
-                stagingArea.add(file.getKey());
-            }
-        }
-
-        /** Iterate filenames in the buffer. */
-        @Override
-        public Iterator<String> iterator() {
-            return new mergeBufferIterator();
-        }
-
-        public class mergeBufferIterator implements Iterator<String> {
-            Set<String> allFiles;
-            Iterator<String> filesIterator;
-
-            public mergeBufferIterator() {
-                allFiles = new HashSet<>();
-                allFiles.addAll(written.keySet());
-                allFiles.addAll(staged.keySet());
-                allFiles.addAll(removed);
-                allFiles.addAll(absent);
-                filesIterator = allFiles.iterator();
-            }
-
-            @Override
-            public boolean hasNext() {
-                return filesIterator.hasNext();
-            }
-
-            @Override
-            public String next() {
-                return filesIterator.next();
-            }
-        }
-    }
-
     /**
      * Returns the latest common ancestor of the given two branches. Assume that
      * both of the given two branches do exist.
@@ -124,8 +28,7 @@ public class MergeHelper {
 
     /**
      * Returns {@code true} if the file is modified in {@code commit2} since
-     * {@code commit1}, otherwise {@code false}. If the file is not tracked in
-     * {@code commit2} but is tracked in {@code commit1}, it is modified.
+     * {@code commit1}, otherwise {@code false}.
      *
      * @param filename The name of the file.
      * @param commit1 The first commit.
@@ -135,10 +38,62 @@ public class MergeHelper {
             Commit commit2) {
         String hash1 = commit1.hashOfTrackedFile(filename);
         String hash2 = commit2.hashOfTrackedFile(filename);
-        if (hash2 == null) {
-            return hash1 != null;
+        if (hash2 == null || hash1 == null) {
+            return false;
         }
         return !hash2.equals(hash1);
+    }
+
+    /**
+     * Returns {@code true} if the given file is modified in different ways,
+     * otherwise {@code false}.
+     * <p>
+     * The file "is modified in different ways" iff:
+     * </p>
+     * <p>
+     * 1. The contents of both are changed and different from other; or
+     * </p>
+     * <p>
+     * 2. the contents of one are changed and the other file is deleted; or
+     * </p>
+     * <p>
+     * 3. the file was absent at the split point and has different contents in
+     * the given and current branches.
+     * </p>
+     *
+     * @param filename The name of the file.
+     * @param splitPoint The split point.
+     * @param given The latest commit in the given branch.
+     * @param current The latest commit in the current branch.
+     */
+    public static boolean fileIsModifiedInDifferentWays(String filename,
+            Commit splitPoint, Commit given, Commit current) {
+        String contentWhenSplit = splitPoint.readFile(filename);
+        String contentInGiven = given.readFile(filename);
+        String contentInCurrent = current.readFile(filename);
+
+        if (fileIsModified(filename, splitPoint, given) && fileIsModified(
+                filename, splitPoint, current) && !contentInGiven.equals(
+                contentInCurrent)) {
+            return true;
+        }
+
+        if (fileIsModified(filename, splitPoint, given)
+                && contentInCurrent == null) {
+            return true;
+        }
+
+        if (fileIsModified(filename, splitPoint, current)
+                && contentInGiven == null) {
+            return true;
+        }
+
+        if (contentWhenSplit == null && contentInGiven != null
+                && contentInCurrent != null) {
+            return !contentInGiven.equals(contentInCurrent);
+        }
+
+        return false;
     }
 
     /**
@@ -162,6 +117,22 @@ public class MergeHelper {
         }
         return "<<<<<<< HEAD\n" + inCurrent + "=======\n" + inBranch
                 + ">>>>>>>\n";
+    }
+
+    /**
+     * Saves the changes during the merge. Writes the merged files and deletes
+     * the absent files and files should be removed.
+     */
+    public static void saveChangesOfMerge(StagingArea stagingArea) {
+        for (Map.Entry<String, String> file : stagingArea.getAddedFiles()
+                .entrySet()) {
+            String fileContent = readContentsAsString(
+                    join(OBJECT_DIR, file.getValue()));
+            writeContents(join(CWD, file.getKey()), fileContent);
+        }
+        for (String filename : stagingArea.getStagedForRemoval()) {
+            restrictedDelete(filename);
+        }
     }
 
     // ======================== private methods ========================

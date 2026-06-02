@@ -2,10 +2,7 @@ package gitlet;
 
 import java.io.File;
 import java.io.Serializable;
-import java.util.ArrayList;
-import java.util.Objects;
-import java.util.TreeMap;
-import java.util.TreeSet;
+import java.util.*;
 
 import static gitlet.Utils.*;
 
@@ -25,7 +22,7 @@ import static gitlet.Utils.*;
  *
  * @author seeleseelebronya
  */
-public class StagingArea implements Serializable {
+public class StagingArea implements Iterable<String>, Serializable {
     private TreeMap<String, String> _addedFiles;
     private TreeSet<String> _stagedForRemoval;
 
@@ -49,6 +46,34 @@ public class StagingArea implements Serializable {
         return formattedBranches() + "\n" + formattedStagedFiles() + "\n"
                 + formattedRemovedFiles() + "\n" + formattedModifications(
                 currentCommit) + "\n" + formattedUntrackedFiles(currentCommit);
+    }
+
+    /** Iterate filenames in the buffer. */
+    @Override
+    public Iterator<String> iterator() {
+        return new StagingAreaIterator();
+    }
+
+    public class StagingAreaIterator implements Iterator<String> {
+        Set<String> allFiles;
+        Iterator<String> filesIterator;
+
+        public StagingAreaIterator() {
+            allFiles = new HashSet<>();
+            allFiles.addAll(_addedFiles.keySet());
+            allFiles.addAll(_stagedForRemoval);
+            filesIterator = allFiles.iterator();
+        }
+
+        @Override
+        public boolean hasNext() {
+            return filesIterator.hasNext();
+        }
+
+        @Override
+        public String next() {
+            return filesIterator.next();
+        }
     }
 
     /** Returns the addedFiles in the staging area. */
@@ -105,13 +130,17 @@ public class StagingArea implements Serializable {
      * @throws IllegalArgumentException Throw if the file doesn't exist.
      */
     public void add(String filename) {
+        String contentOfFile = Repository.contentOfFileInCWD(filename);
+        add(filename, contentOfFile);
+    }
+
+    /** Similar to {@link #add(String)}, but with the given content. */
+    public void add(String filename, String content) {
         if (_stagedForRemoval.remove(filename)) {
             return;
         }
 
-        String contentOfFile = Repository.contentOfFileInCWD(filename);
-        String hashOfFile = sha1(contentOfFile);
-
+        String hashOfFile = sha1(content);
         Commit currentCommit = Commit.readCommit(Repository.currentCommitId());
         if (hashOfFile.equals(currentCommit.hashOfTrackedFile(filename))) {
             _addedFiles.remove(filename);
@@ -120,7 +149,7 @@ public class StagingArea implements Serializable {
 
         File blob = join(Repository.OBJECT_DIR, hashOfFile);
         if (!blob.exists()) {
-            writeContents(blob, contentOfFile);
+            writeContents(blob, content);
         }
 
         _addedFiles.put(filename, hashOfFile);
@@ -159,6 +188,10 @@ public class StagingArea implements Serializable {
         writeObject(Repository.INDEX, this);
     }
 
+    /**
+     * Returns {@code true} if the given file is staged and modified,
+     * otherwise {@code false}.
+     */
     public boolean fileIsStagedAndModified(String filename) {
         String hashOfGivenFile = Repository.hashOfFileInCWD(filename);
         return fileIsStagedToBeTracked(filename) && !hashOfAddedFile(

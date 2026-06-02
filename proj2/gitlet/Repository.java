@@ -509,34 +509,31 @@ public class Repository {
 
         Commit current = Commit.readCommit(currentCommitId());
         Commit given = Commit.readCommit(latestCommitIdOf(branchName));
-        MergeBuffer buffer = new MergeBuffer();
         boolean hasConflict = false;
         for (String filename : allFiles(current, given, splitPoint)) {
             if (fileIsModified(filename, splitPoint, given) && current.tracks(
                     filename) && !fileIsModified(filename, splitPoint,
                     current)) {
-                buffer.written.put(filename, given.readFile(filename));
+                stagingArea.add(filename, given.readFile(filename));
             } else if (!splitPoint.tracks(filename) && !current.tracks(filename)
                     && given.tracks(filename)) {
-                buffer.staged.put(filename, given.readFile(filename));
+                stagingArea.add(filename, given.readFile(filename));
             } else if (splitPoint.tracks(filename) && !fileIsModified(filename,
                     splitPoint, current) && !given.tracks(filename)) {
-                buffer.removed.add(filename);
+                stagingArea.addToRemoval(filename);
             } else if (splitPoint.tracks(filename) && !fileIsModified(filename,
                     given, splitPoint) && !current.tracks(filename)) {
-                buffer.absent.add(filename);
-            } else if (fileIsModified(filename, splitPoint, given)
-                    && fileIsModified(filename, splitPoint, current)
-                    && !given.readFile(filename).equals(
-                    current.readFile(filename))) {
+                stagingArea.addToRemoval(filename);
+            } else if (fileIsModifiedInDifferentWays(filename, splitPoint,
+                    given, current)) {
                 String newContent = mergeConflictFiles(
                         current.readFile(filename), given.readFile(filename));
-                buffer.staged.put(filename, newContent);
+                stagingArea.add(filename, newContent);
                 hasConflict = true;
             }
         }
 
-        for (String filename : buffer) {
+        for (String filename : stagingArea) {
             if (!current.tracks(filename) && join(CWD, filename).exists()) {
                 System.out.println(
                         "There is an untracked file in the way; delete it, or"
@@ -545,10 +542,10 @@ public class Repository {
             }
         }
 
-        buffer.saveChanges(stagingArea);
-        stagingArea.writeToFile();
         Commit mergeCommit = new Commit(branchName, currentBranchName(),
-                buffer.filesShouldBeUntracked()); mergeCommit.writeToFileAndUpdateHead();
+                stagingArea);
+        mergeCommit.writeToFileAndUpdateHead();
+        saveChangesOfMerge(stagingArea);
         if (hasConflict) {
             System.out.println("Encountered a merge conflict.");
         }
