@@ -238,8 +238,9 @@ public class Repository {
 
     /**
      * Untracks the file or undo {@code add} command with the added file. If the
-     * file is neither staged nor tracked by the head commit, an error message
-     * will be printed.
+     * file is tracked in the current commit, it will be deleted if the user has
+     * not already done so. If the file is neither staged nor tracked by the
+     * head commit, an error message will be printed.
      *
      * @param filename The name of the file.
      */
@@ -255,6 +256,7 @@ public class Repository {
         if (currentCommit.tracks(filename)) {
             s.addToRemoval(filename);
             s.writeToFile();
+            restrictedDelete(join(CWD, filename));
             return;
         }
 
@@ -380,9 +382,9 @@ public class Repository {
     }
 
     /**
-     * Tries to checkout the latest commit (see
-     * {@link #checkoutCommit(String)}) in the given branch. An error message
-     * will be printed if the given branch does not exist.
+     * Tries to checkout the latest commit (see {@link #checkoutCommit(String)})
+     * in the given branch. An error message will be printed if the given branch
+     * does not exist.
      *
      * @param branchName The name of branch.
      */
