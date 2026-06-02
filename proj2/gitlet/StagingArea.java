@@ -95,7 +95,11 @@ public class StagingArea implements Serializable {
     /**
      * Adds the given file to the staging area so that gitlet can track this
      * file. If the file is in {@code stagedForRemoval}, it will be just removed
-     * from the removal.
+     * from the removal. If the current working version of the file is identical
+     * to the version in the current commit, it will not be staged. And it will
+     * be removed from the staging area if it is already there (as can happen
+     * when a file is changed, added, and then changed back to its original
+     * version).
      *
      * @param filename The name of the file.
      * @throws IllegalArgumentException Throw if the file doesn't exist.
@@ -107,6 +111,12 @@ public class StagingArea implements Serializable {
 
         String contentOfFile = Repository.contentOfFileInCWD(filename);
         String hashOfFile = sha1(contentOfFile);
+
+        Commit currentCommit = Commit.readCommit(Repository.currentCommitId());
+        if (hashOfFile.equals(currentCommit.hashOfTrackedFile(filename))) {
+            _addedFiles.remove(filename);
+            return;
+        }
 
         File blob = join(Repository.OBJECT_DIR, hashOfFile);
         if (!blob.exists()) {
