@@ -94,12 +94,17 @@ public class StagingArea implements Serializable {
 
     /**
      * Adds the given file to the staging area so that gitlet can track this
-     * file.
+     * file. If the file is in {@code stagedForRemoval}, it will be just removed
+     * from the removal.
      *
      * @param filename The name of the file.
      * @throws IllegalArgumentException Throw if the file doesn't exist.
      */
     public void add(String filename) {
+        if (_stagedForRemoval.remove(filename)) {
+            return;
+        }
+
         String contentOfFile = Repository.contentOfFileInCWD(filename);
         String hashOfFile = sha1(contentOfFile);
 

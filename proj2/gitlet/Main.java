@@ -89,7 +89,6 @@ public class Main {
                 checkInitialized();
                 Repository.merge(args[1]);
                 break;
-            // TODO: FILL THE REST IN
             default:
                 System.out.println("No command with that name exists.");
                 System.exit(0);
