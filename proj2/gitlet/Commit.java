@@ -57,8 +57,15 @@ public class Commit implements Comparable<Commit>, Serializable {
         this.stopTrackingFiles(s.getStagedForRemoval());
     }
 
-    /** Instantiate a commit base on two branches (i.e. merge two branches). */
-    public Commit(String givenBranchName, String currentBranchName) {
+    /**
+     * Instantiate a commit base on two branches (i.e. merge two branches).
+     *
+     * @param givenBranchName The name of the given branch.
+     * @param currentBranchName The name of the current branch.
+     * @param untrackedFiles The files to be untracked in this commit.
+     */
+    public Commit(String givenBranchName, String currentBranchName,
+            Set<String> untrackedFiles) {
         _timestamp = Instant.now();
 
         _hashOfParents = new String[2];
@@ -69,6 +76,9 @@ public class Commit implements Comparable<Commit>, Serializable {
         Commit current = readCommit(_hashOfParents[1]);
         _trackedFiles = current._trackedFiles;
         _trackedFiles.putAll(given._trackedFiles);
+        for (String filename : untrackedFiles) {
+            _trackedFiles.remove(filename);
+        }
 
         _message = "Merged " + givenBranchName + " into " + currentBranchName
                 + ".";

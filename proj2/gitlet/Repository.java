@@ -134,7 +134,7 @@ public class Repository {
     }
 
     /**
-     * Returns a set view of files that deleted in CWD since the given branch.
+     * Returns a set view of files that deleted in CWD since the given commit.
      * There are two scenarios the given file is "deleted in CWD":
      * <p>
      * 1. The file is tracked by the given commit, and it is deleted but not
@@ -493,9 +493,10 @@ public class Repository {
             return;
         }
 
-        String splitPointId = latestCommonAncestor(currentBranchName(),
-                branchName);
-        if (splitPointId.equals(branchName)) {
+        Commit splitPoint = latestCommonAncestor(branchName,
+                currentBranchName());
+        String splitPointId = splitPoint.hash();
+        if (splitPointId.equals(latestCommitIdOf(branchName))) {
             System.out.println(
                     "Given branch is an ancestor of the current branch.");
             return;
@@ -508,7 +509,6 @@ public class Repository {
 
         Commit current = Commit.readCommit(currentCommitId());
         Commit given = Commit.readCommit(latestCommitIdOf(branchName));
-        Commit splitPoint = Commit.readCommit(splitPointId);
         MergeBuffer buffer = new MergeBuffer();
         boolean hasConflict = false;
         for (String filename : allFiles(current, given, splitPoint)) {
@@ -521,7 +521,10 @@ public class Repository {
                 buffer.staged.put(filename, given.readFile(filename));
             } else if (splitPoint.tracks(filename) && !fileIsModified(filename,
                     splitPoint, current) && !given.tracks(filename)) {
-                buffer.removed.put(filename, null);
+                buffer.removed.add(filename);
+            } else if (splitPoint.tracks(filename) && !fileIsModified(filename,
+                    given, splitPoint) && !current.tracks(filename)) {
+                buffer.absent.add(filename);
             } else if (fileIsModified(filename, splitPoint, given)
                     && fileIsModified(filename, splitPoint, current)
                     && !given.readFile(filename).equals(
@@ -534,7 +537,7 @@ public class Repository {
         }
 
         for (String filename : buffer) {
-            if (!current.tracks(filename)) {
+            if (!current.tracks(filename) && join(CWD, filename).exists()) {
                 System.out.println(
                         "There is an untracked file in the way; delete it, or"
                                 + " add and commit it first.");
@@ -543,8 +546,9 @@ public class Repository {
         }
 
         buffer.saveChanges(stagingArea);
-        Commit mergeCommit = new Commit(branchName, currentBranchName());
-        mergeCommit.writeToFileAndUpdateHead();
+        stagingArea.writeToFile();
+        Commit mergeCommit = new Commit(branchName, currentBranchName(),
+                buffer.filesShouldBeUntracked()); mergeCommit.writeToFileAndUpdateHead();
         if (hasConflict) {
             System.out.println("Encountered a merge conflict.");
         }

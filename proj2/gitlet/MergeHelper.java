@@ -1,6 +1,7 @@
 package gitlet;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Map;
 import java.util.Set;
@@ -18,22 +19,47 @@ import static gitlet.Utils.*;
 public class MergeHelper {
     /**
      * A buffer to temperately stores the files to be written, removed (and
-     * untracked) or staged. The key is the name of the file and the value is
-     * the content (not the hash) of the file.
+     * untracked), staged or absent (untracked). The key is the name of the file
+     * and the value is the content (not the hash) of the file.
      */
     public static class MergeBuffer implements Iterable<String> {
         HashMap<String, String> written;
-        HashMap<String, String> removed;
+        HashSet<String> removed;
         HashMap<String, String> staged;
+        HashSet<String> absent;
 
         public MergeBuffer() {
             written = new HashMap<>();
-            removed = new HashMap<>();
+            removed = new HashSet<>();
             staged = new HashMap<>();
+            absent = new HashSet<>();
         }
 
         /**
-         * Saves all the changes (written, removed and staged) in the buffer.
+         * Gets all the files to be untracked (removed and absent in the merge
+         * commit).
+         */
+        public Set<String> filesShouldBeUntracked() {
+            Set<String> returnSet = new HashSet<>();
+            returnSet.addAll(removed);
+            returnSet.addAll(absent);
+            return returnSet;
+        }
+
+        /**
+         * Saves all the changes (written, removed and staged) except absent in
+         * the buffer to the CWD.
+         * <p>
+         * Written: writing the files to the CWD.
+         * </p>
+         * <p>
+         * Removed: removing the files in the CWD. (Untracking is not
+         * implemented in this method.)
+         * </p>
+         * <p>
+         * Staged: writing the files to the CWD and staging them. (The staging
+         * area will NOT be written to the file in this method).
+         * </p>
          *
          * @param stagingArea The staging area.
          */
@@ -42,9 +68,8 @@ public class MergeHelper {
                 writeContents(join(CWD, file.getKey()), file.getValue());
             }
 
-            for (Map.Entry<String, String> file : removed.entrySet()) {
-                restrictedDelete(join(CWD, file.getKey()));
-                rm(file.getKey());
+            for (String filename : removed) {
+                restrictedDelete(join(CWD, filename));
             }
 
             for (Map.Entry<String, String> file : staged.entrySet()) {
@@ -64,11 +89,11 @@ public class MergeHelper {
             Iterator<String> filesIterator;
 
             public mergeBufferIterator() {
-                HashMap<String, String> tmpMap = new HashMap<>();
-                tmpMap.putAll(written);
-                tmpMap.putAll(removed);
-                tmpMap.putAll(staged);
-                allFiles = tmpMap.keySet();
+                allFiles = new HashSet<>();
+                allFiles.addAll(written.keySet());
+                allFiles.addAll(staged.keySet());
+                allFiles.addAll(removed);
+                allFiles.addAll(absent);
                 filesIterator = allFiles.iterator();
             }
 
@@ -88,19 +113,19 @@ public class MergeHelper {
      * Returns the latest common ancestor of the given two branches. Assume that
      * both of the given two branches do exist.
      */
-    public static String latestCommonAncestor(String branch1, String branch2) {
+    public static Commit latestCommonAncestor(String branch1, String branch2) {
         // Tree set is used here so that we can find the latest commit in the
         // set easily.
-        TreeSet<String> commonAncestors = ancestors(branch1);
-        TreeSet<String> ancestorsOfB2 = ancestors(branch2);
+        TreeSet<Commit> commonAncestors = ancestors(branch1);
+        TreeSet<Commit> ancestorsOfB2 = ancestors(branch2);
         commonAncestors.retainAll(ancestorsOfB2);
         return commonAncestors.last();
     }
 
     /**
      * Returns {@code true} if the file is modified in {@code commit2} since
-     * {@code commit1}, otherwise {@code false}. Assume both of the two commit
-     * are not null.
+     * {@code commit1}, otherwise {@code false}. If the file is not tracked in
+     * both commit, returns {@code null}.
      *
      * @param filename The name of the file.
      * @param commit1 The first commit.
@@ -108,8 +133,12 @@ public class MergeHelper {
      */
     public static boolean fileIsModified(String filename, Commit commit1,
             Commit commit2) {
-        return !commit2.hashOfTrackedFile(filename).equals(
-                commit1.hashOfTrackedFile(filename));
+        String hash1 = commit1.hashOfTrackedFile(filename);
+        String hash2 = commit2.hashOfTrackedFile(filename);
+        if (hash2 == null) {
+            return false;
+        }
+        return !hash2.equals(hash1);
     }
 
     /**
@@ -135,10 +164,10 @@ public class MergeHelper {
      * Returns a set view of the ancestors of the given commit. Assume that the
      * given branch does exist.
      */
-    private static TreeSet<String> ancestors(String branchName) {
+    private static TreeSet<Commit> ancestors(String branchName) {
         String latestCommitIdOfBranch = readContentsAsString(
                 join(HEADS_DIR, branchName));
-        TreeSet<String> ancestors = new TreeSet<>();
+        TreeSet<Commit> ancestors = new TreeSet<>();
         dfs(ancestors, latestCommitIdOfBranch);
         return ancestors;
     }
@@ -150,9 +179,9 @@ public class MergeHelper {
      * @param returnSet The set to add ancestors of the given commit.
      * @param commitId The id of the commit.
      */
-    private static void dfs(TreeSet<String> returnSet, String commitId) {
-        returnSet.add(commitId);
+    private static void dfs(TreeSet<Commit> returnSet, String commitId) {
         Commit commit = Commit.readCommit(commitId);
+        returnSet.add(commit);
         if (commit.getParents() == null) {
             return;
         }
