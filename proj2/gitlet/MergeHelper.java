@@ -125,7 +125,7 @@ public class MergeHelper {
     /**
      * Returns {@code true} if the file is modified in {@code commit2} since
      * {@code commit1}, otherwise {@code false}. If the file is not tracked in
-     * both commit, returns {@code null}.
+     * {@code commit2} but is tracked in {@code commit1}, it is modified.
      *
      * @param filename The name of the file.
      * @param commit1 The first commit.
@@ -136,13 +136,14 @@ public class MergeHelper {
         String hash1 = commit1.hashOfTrackedFile(filename);
         String hash2 = commit2.hashOfTrackedFile(filename);
         if (hash2 == null) {
-            return false;
+            return hash1 != null;
         }
         return !hash2.equals(hash1);
     }
 
     /**
-     * Merges two versions of the conflict file.
+     * Merges two versions of the conflict file. If the file is deleted in a
+     * branch, treat it as an empty file.
      *
      * @param inCurrent The file in the current commit.
      * @param inBranch The file in the given branch.
@@ -154,6 +155,11 @@ public class MergeHelper {
      * <p>{@code >>>>>>>}</p>
      */
     public static String mergeConflictFiles(String inCurrent, String inBranch) {
+        if (inCurrent == null) {
+            inCurrent = "";
+        } else if (inBranch == null) {
+            inBranch = "";
+        }
         return "<<<<<<< HEAD\n" + inCurrent + "=======\n" + inBranch
                 + ">>>>>>>\n";
     }
