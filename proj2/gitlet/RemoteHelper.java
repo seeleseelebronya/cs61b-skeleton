@@ -1,14 +1,25 @@
 package gitlet;
 
 import java.io.File;
+import java.util.HashSet;
 import java.util.Objects;
+import java.util.Set;
 
 import static gitlet.Utils.*;
 import static gitlet.Repository.*;
 
 public class RemoteHelper {
-    /** The file name of the file stores the source of a remote */
+    /** The file name of the file stores the source of a remote. */
     private static final String SOURCE = "SOURCE";
+
+    /** The file name of the directory stores the commits and blobs. */
+    private static final String OBJECTS = "OBJECTS";
+
+    /** The parts of paths from {@code .gitlet} to the heads directory. */
+    private static final String[] HEADS = new String[]{"refs", "heads"};
+
+    /** The parts of paths from {@code .gitlet} to the remotes directory. */
+    private static final String[] REMOTES = new String[]{"refs", "remotes"};
 
     /**
      * Saves the given login information under the given remote name. Attempts
@@ -56,6 +67,11 @@ public class RemoteHelper {
      * @param remoteBranchName The name of the branch in the remote.
      */
     public static void push(String remoteName, String remoteBranchName) {
+        if (!remoteDir(remoteName).exists() || !remoteSource(
+                remoteName).exists()) {
+            System.out.println("Remote directory not found.");
+        }
+
         // TODO
     }
 
@@ -107,5 +123,126 @@ public class RemoteHelper {
         }
         String[] parts = path.split("/");
         return String.join(File.separator, parts);
+    }
+
+    /**
+     * Let the target repo synchronized with the source repo in the given
+     * branch.
+     *
+     * @param branchName The name of the branch.
+     * @param sourceRepo The {@code .gitlet} dir of the source repo.
+     * @param targetRepo The {@code .gitlet} dir of the target repo.
+     * @return <p>
+     * {@code 0} if sync successes.
+     * </p>
+     * <p>
+     * {@code 1} if the branch does not exist in source repo.
+     * </p>
+     * <p>
+     * {@code 2} if the branch does not exist in target repo.
+     * </p>
+     * <p>
+     * {@code 3} if the target branch’s head is not in the history of the source
+     * branch's head.
+     * </p>
+     */
+    private static int sync(String branchName, File sourceRepo,
+            File targetRepo) {
+        File headInSource = join(join(sourceRepo, HEADS), branchName);
+        if (!headInSource.exists()) {
+            return 1;
+        }
+
+        File headInTarget = join(join(targetRepo, HEADS), branchName);
+        if (!headInTarget.exists()) {
+            return 2;
+        }
+
+        String latestIdInTarget = readContentsAsString(headInTarget);
+        Commit latestInTarget = readCommit(latestIdInTarget, targetRepo);
+
+        String latestIdInSource = readContentsAsString(headInSource);
+        Set<Commit> historyOfSource = history(latestIdInSource, sourceRepo);
+        if (!historyOfSource.contains(latestInTarget)) {
+            return 3;
+        }
+
+        historyOfSource.add(readCommit(latestIdInSource, sourceRepo));
+        updateTarget(sourceRepo, targetRepo, historyOfSource);
+        setHead(targetRepo, branchName, latestIdInSource);
+        return 0;
+    }
+
+    /**
+     * Finds the history of the given commit in the given repo (Not including
+     * the given commit).
+     *
+     * @param commitId The id of the commit.
+     * @param repo The given {@code .gitlet} repo.
+     * @return A set view of the parents' id of the given commit in the given
+     * repo.
+     */
+    private static Set<Commit> history(String commitId, File repo) {
+        Commit commit = readCommit(commitId, repo);
+        String[] parents = commit.getParents();
+
+        HashSet<Commit> returnSet = new HashSet<>();
+        if (parents == null) {
+            return returnSet;
+        }
+
+        for (String parentId : parents) {
+            returnSet.add(Commit.readCommit(parentId));
+            returnSet.addAll(history(parentId, repo));
+        }
+        return returnSet;
+    }
+
+    /** Returns the given commit in the given repo. */
+    private static Commit readCommit(String commitId, File repo) {
+        return readObject(join(repo, OBJECTS, commitId), Commit.class);
+    }
+
+    /**
+     * Updates all the commits and blobs in the target repo from the target
+     * repo.
+     */
+    private static void updateTarget(File sourceRepo, File targetRepo,
+            Set<Commit> commits) {
+        for (Commit commit : commits) {
+            File commitFile = join(targetRepo, OBJECTS, commit.hash());
+            if (commitFile.exists()) {
+                continue;
+            }
+
+            writeObject(commitFile, commit);
+            updateBlobsInCommit(sourceRepo, targetRepo, commit);
+        }
+    }
+
+    /**
+     * Copies and pastes all the blobs in given commit from the source repo to
+     * the target repo.
+     */
+    private static void updateBlobsInCommit(File sourceRepo, File targetRepo,
+            Commit commit) {
+        for (String filename : commit.getTrackedFiles()) {
+            String blobId = commit.hashOfTrackedFile(filename);
+            File blob = join(targetRepo, OBJECTS, blobId);
+            if (blob.exists()) {
+                continue;
+            }
+
+            String content = readContentsAsString(
+                    join(sourceRepo, OBJECTS, blobId));
+            writeContents(blob, content);
+        }
+    }
+
+    /** Sets the branch head in target repo with the given commit id. */
+    private static void setHead(File targetRepo, String branchName,
+            String commitId) {
+        File head = join(join(targetRepo, HEADS), branchName);
+        writeContents(head, commitId);
     }
 }

@@ -226,19 +226,4 @@ public class Commit implements Comparable<Commit>, Serializable {
             _trackedFiles.remove(filename);
         }
     }
-
-    /**
-     * Tracks the given files and writes them to {@code OBJECT_DIR}.
-     *
-     * @param mergedFiles The map with files' name as keys and contents as
-     * values.
-     */
-    private void trackingMergedFiles(Map<String, String> mergedFiles) {
-        for (Map.Entry<String, String> file : mergedFiles.entrySet()) {
-            String fileContent = file.getValue();
-            String hashOfFile = sha1(fileContent);
-            _trackedFiles.put(file.getKey(), hashOfFile);
-            writeContents(join(Repository.OBJECT_DIR, hashOfFile), fileContent);
-        }
-    }
 }
