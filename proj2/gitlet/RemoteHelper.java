@@ -70,9 +70,14 @@ public class RemoteHelper {
         if (!remoteDir(remoteName).exists() || !remoteSource(
                 remoteName).exists()) {
             System.out.println("Remote directory not found.");
+            return;
         }
 
-        // TODO
+        if (sync(remoteBranchName, remoteBranchName, GITLET_DIR,
+                remoteSource(remoteName), true) == 2) {
+            System.out.println(
+                    "Please pull down remote changes before pushing.");
+        }
     }
 
     /**
@@ -83,6 +88,11 @@ public class RemoteHelper {
      * @param remoteBranchName The name of the branch in the remote.
      */
     public static void fetch(String remoteName, String remoteBranchName) {
+        if (!remoteDir(remoteName).exists()) {
+            System.out.println("Remote directory not found.");
+            return;
+        }
+
         // TODO
     }
 
@@ -153,6 +163,7 @@ public class RemoteHelper {
             return 1;
         }
 
+        // TODO: change the targetBranchName to file.
         File headInTarget = join(join(targetRepo, HEADS), targetBranchName);
         if (!headInTarget.exists()) {
             writeContents(headInTarget, new Commit().hash());
