@@ -127,11 +127,14 @@ public class RemoteHelper {
 
     /**
      * Let the target repo synchronized with the source repo in the given
-     * branch.
+     * branch. If the {@code targetBranch} does not exist in target repo, it
+     * will be created.
      *
-     * @param branchName The name of the branch.
+     * @param sourceBranchName The source branch in the source repo.
+     * @param targetBranchName The target branch in the target repo.
      * @param sourceRepo The {@code .gitlet} dir of the source repo.
      * @param targetRepo The {@code .gitlet} dir of the target repo.
+     * @param isPushing Whether the method is used for push command.
      * @return <p>
      * {@code 0} if sync successes.
      * </p>
@@ -139,23 +142,20 @@ public class RemoteHelper {
      * {@code 1} if the branch does not exist in source repo.
      * </p>
      * <p>
-     * {@code 2} if the branch does not exist in target repo.
-     * </p>
-     * <p>
-     * {@code 3} if the target branch’s head is not in the history of the source
+     * {@code 2} if the target branch’s head is not in the history of the source
      * branch's head.
      * </p>
      */
-    private static int sync(String branchName, File sourceRepo,
-            File targetRepo) {
-        File headInSource = join(join(sourceRepo, HEADS), branchName);
+    private static int sync(String sourceBranchName, String targetBranchName,
+            File sourceRepo, File targetRepo, boolean isPushing) {
+        File headInSource = join(join(sourceRepo, HEADS), sourceBranchName);
         if (!headInSource.exists()) {
             return 1;
         }
 
-        File headInTarget = join(join(targetRepo, HEADS), branchName);
+        File headInTarget = join(join(targetRepo, HEADS), targetBranchName);
         if (!headInTarget.exists()) {
-            return 2;
+            writeContents(headInTarget, new Commit().hash());
         }
 
         String latestIdInTarget = readContentsAsString(headInTarget);
@@ -163,14 +163,24 @@ public class RemoteHelper {
 
         String latestIdInSource = readContentsAsString(headInSource);
         Set<Commit> historyOfSource = history(latestIdInSource, sourceRepo);
-        if (!historyOfSource.contains(latestInTarget)) {
-            return 3;
+        if (isPushing && !isSourceFastForwarded(historyOfSource,
+                latestInTarget)) {
+            return 2;
         }
 
         historyOfSource.add(readCommit(latestIdInSource, sourceRepo));
         updateTarget(sourceRepo, targetRepo, historyOfSource);
-        setHead(targetRepo, branchName, latestIdInSource);
+        setHead(headInTarget, latestIdInSource);
         return 0;
+    }
+
+    /**
+     * Returns {@code true} if the latest commit in source is fast forwarded,
+     * otherwise {@code false}.
+     */
+    private static boolean isSourceFastForwarded(Set<Commit> historyOfSource,
+            Commit latestCommitInTarget) {
+        return historyOfSource.contains(latestCommitInTarget);
     }
 
     /**
@@ -240,9 +250,7 @@ public class RemoteHelper {
     }
 
     /** Sets the branch head in target repo with the given commit id. */
-    private static void setHead(File targetRepo, String branchName,
-            String commitId) {
-        File head = join(join(targetRepo, HEADS), branchName);
-        writeContents(head, commitId);
+    private static void setHead(File headInTarget, String commitId) {
+        writeContents(headInTarget, commitId);
     }
 }
