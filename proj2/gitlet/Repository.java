@@ -560,7 +560,7 @@ public class Repository {
     private static void makeNecessaryDirs() {
         GITLET_DIR.mkdir();
         OBJECT_DIR.mkdir();
-        REMOTES_DIR.mkdir();
+        REFS_DIR.mkdir();
         HEADS_DIR.mkdir();
         REMOTES_DIR.mkdir();
     }
