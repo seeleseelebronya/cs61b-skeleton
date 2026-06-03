@@ -73,7 +73,9 @@ public class RemoteHelper {
             return;
         }
 
-        if (sync(remoteBranchName, remoteBranchName, GITLET_DIR,
+        File headInTarget = join(join(remoteSource(remoteName), HEADS),
+                remoteBranchName);
+        if (sync(remoteBranchName, headInTarget, GITLET_DIR,
                 remoteSource(remoteName), true) == 2) {
             System.out.println(
                     "Please pull down remote changes before pushing.");
@@ -93,7 +95,11 @@ public class RemoteHelper {
             return;
         }
 
-        // TODO
+        if (sync(remoteBranchName, cachedRemoteHead(remoteName,
+                remoteBranchName), remoteSource(remoteName), GITLET_DIR,
+                false) == 1) {
+            System.out.println("That remote does not have that branch.");
+        }
     }
 
     /**
@@ -141,7 +147,7 @@ public class RemoteHelper {
      * will be created.
      *
      * @param sourceBranchName The source branch in the source repo.
-     * @param targetBranchName The target branch in the target repo.
+     * @param headInTarget The target branch head in the target repo.
      * @param sourceRepo The {@code .gitlet} dir of the source repo.
      * @param targetRepo The {@code .gitlet} dir of the target repo.
      * @param isPushing Whether the method is used for push command.
@@ -156,15 +162,13 @@ public class RemoteHelper {
      * branch's head.
      * </p>
      */
-    private static int sync(String sourceBranchName, String targetBranchName,
+    private static int sync(String sourceBranchName, File headInTarget,
             File sourceRepo, File targetRepo, boolean isPushing) {
         File headInSource = join(join(sourceRepo, HEADS), sourceBranchName);
         if (!headInSource.exists()) {
             return 1;
         }
 
-        // TODO: change the targetBranchName to file.
-        File headInTarget = join(join(targetRepo, HEADS), targetBranchName);
         if (!headInTarget.exists()) {
             writeContents(headInTarget, new Commit().hash());
         }
@@ -183,6 +187,11 @@ public class RemoteHelper {
         updateTarget(sourceRepo, targetRepo, historyOfSource);
         setHead(headInTarget, latestIdInSource);
         return 0;
+    }
+
+    /** Returns the head file caching from remote. */
+    private static File cachedRemoteHead(String remoteName, String branchName) {
+        return join(REMOTES_DIR, remoteName, branchName);
     }
 
     /**
