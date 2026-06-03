@@ -378,9 +378,18 @@ CWD                             <==== Whatever the current working directory is.
     ├── HEAD                    <==== Stores the name of the current head.
     ├── refs                    <==== The references in the repository,
     │   │                             including heads.
-    │   └── heads               <==== The heads in this repository.
-    │       ├── master          <==== The default head (master branch).
+    │   ├── heads               <==== The heads in this repository.
+    │   │   ├── master          <==== The default head (master branch).
+    │   │   └── ...
+    │   │
+    │   └── remotes             <==== The remotes in this repository.
+    │       ├── origin          <==== A remote named `origin`.
+    │       │   ├── SOURCE      <==== The source (path) of the remote.
+    │       │   ├── master      <==== The master branch in the remote.
+    │       │   └── ...         <==== Other branches.
+    │       │
     │       └── ...
+    │
     └── objects                 <==== All blobs and commits are stored in this
         │                             directory.
         ├── 0f...               <==== A single blob/commit instance stored to a

@@ -47,6 +47,9 @@ public class Repository {
     /** The file stores the information of files in staging area. */
     static final File INDEX = join(Repository.GITLET_DIR, "index");
 
+    /** The remotes' directory. */
+    static final File REMOTES_DIR = join(REFS_DIR, "remotes");
+
     /**
      * Returns the current branch name of this repo. Assume the {@code HEAD}
      * does exist.
@@ -557,7 +560,9 @@ public class Repository {
     private static void makeNecessaryDirs() {
         GITLET_DIR.mkdir();
         OBJECT_DIR.mkdir();
-        HEADS_DIR.mkdirs();
+        REMOTES_DIR.mkdir();
+        HEADS_DIR.mkdir();
+        REMOTES_DIR.mkdir();
     }
 
     /**

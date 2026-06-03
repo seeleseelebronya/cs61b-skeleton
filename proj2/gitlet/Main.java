@@ -89,6 +89,31 @@ public class Main {
                 checkInitialized();
                 Repository.merge(args[1]);
                 break;
+            case "add-remote":
+                validateArgNum(args, new int[]{3});
+                checkInitialized();
+                RemoteHelper.addRemote(args[1], args[2]);
+                break;
+            case "rm-remote":
+                validateArgNum(args, new int[]{2});
+                checkInitialized();
+                RemoteHelper.rmRemote(args[1]);
+                break;
+            case "push":
+                validateArgNum(args, new int[]{3});
+                checkInitialized();
+                RemoteHelper.push(args[1], args[2]);
+                break;
+            case "fetch":
+                validateArgNum(args, new int[]{3});
+                checkInitialized();
+                RemoteHelper.fetch(args[1], args[2]);
+                break;
+            case "pull":
+                validateArgNum(args, new int[]{3});
+                checkInitialized();
+                RemoteHelper.pull(args[1], args[2]);
+                break;
             default:
                 System.out.println("No command with that name exists.");
                 System.exit(0);
