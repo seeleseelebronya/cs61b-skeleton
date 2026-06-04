@@ -1,25 +1,36 @@
 package gitlet;
 
 import java.io.File;
-import java.util.HashSet;
 import java.util.Objects;
 import java.util.Set;
+import java.util.TreeSet;
 
+import static gitlet.Commit.*;
 import static gitlet.Utils.*;
 import static gitlet.Repository.*;
 
 public class RemoteHelper {
-    /** The file name of the file stores the source of a remote. */
-    private static final String SOURCE = "SOURCE";
+    /** Returns the path of the remote {@code .gitlet} directory. */
+    static String remotePath(String remoteName) {
+        return readContentsAsString(localRemoteSourceFile(remoteName));
+    }
 
-    /** The file name of the directory stores the commits and blobs. */
-    private static final String OBJECTS = "OBJECTS";
+    /** Returns the remote {@code .gitlet} directory. */
+    static File remoteGitletDir(String remoteName) {
+        return new File(remotePath(remoteName));
+    }
 
-    /** The parts of paths from {@code .gitlet} to the heads directory. */
-    private static final String[] HEADS = new String[]{"refs", "heads"};
+    /** Returns the specified branch head in the given repo. */
+    static File branchHeadIn(File gitletDir, String branchName) {
+        return join(gitletDir, "refs", "heads", branchName);
+    }
 
-    /** The parts of paths from {@code .gitlet} to the remotes directory. */
-    private static final String[] REMOTES = new String[]{"refs", "remotes"};
+    /** Returns the branch head file in the {@code .gitlet} dir of remote. */
+    static File remoteHeadFile(String remoteName, String branchName) {
+        return branchHeadIn(remoteGitletDir(remoteName), branchName);
+    }
+
+    // ======================== methods for commands ========================
 
     /**
      * Saves the given login information under the given remote name. Attempts
@@ -31,13 +42,14 @@ public class RemoteHelper {
      * @param sourcePath The given path with the forward slash separator.
      */
     public static void addRemote(String remoteName, String sourcePath) {
-        File remoteDir = remoteDir(remoteName);
+        File remoteDir = localRemoteDir(remoteName);
         if (remoteDir.exists()) {
             System.out.println("A remote with that name already exists.");
             return;
         }
         remoteDir.mkdir();
-        writeContents(remoteSource(remoteName), parsedPath(sourcePath));
+        writeContents(localRemoteSourceFile(remoteName),
+                parsedPath(sourcePath));
     }
 
     /**
@@ -47,7 +59,7 @@ public class RemoteHelper {
      * @param remoteName The name of the remote.
      */
     public static void rmRemote(String remoteName) {
-        File remoteDir = remoteDir(remoteName);
+        File remoteDir = localRemoteDir(remoteName);
         if (!remoteDir.exists()) {
             System.out.println("A remote with that name does not exist.");
             return;
@@ -67,19 +79,29 @@ public class RemoteHelper {
      * @param remoteBranchName The name of the branch in the remote.
      */
     public static void push(String remoteName, String remoteBranchName) {
-        if (!remoteDir(remoteName).exists() || !remoteSource(
-                remoteName).exists()) {
+        File remoteGitletDir = remoteGitletDir(remoteName);
+        if (!localRemoteSourceFile(remoteName).exists()
+                || !remoteGitletDir.exists()) {
             System.out.println("Remote directory not found.");
             return;
         }
 
-        File headInTarget = join(join(remoteSource(remoteName), HEADS),
+        File remoteHead = remoteHeadFile(remoteName, remoteBranchName);
+        if (!remoteHead.exists()) {
+            createBranchIn(remoteGitletDir(remoteName), remoteBranchName);
+        }
+
+        TreeSet<Commit> localAncestors = ancestors(GITLET_DIR,
                 remoteBranchName);
-        if (sync(remoteBranchName, headInTarget, GITLET_DIR,
-                remoteSource(remoteName), true) == 2) {
+        if (isRemoteFastForwarded(remoteGitletDir, remoteBranchName,
+                localAncestors)) {
             System.out.println(
                     "Please pull down remote changes before pushing.");
+            return;
         }
+
+        updateTarget(GITLET_DIR, remoteGitletDir, localAncestors);
+        writeContents(remoteHead, localAncestors.last().hash());
     }
 
     /**
@@ -90,16 +112,25 @@ public class RemoteHelper {
      * @param remoteBranchName The name of the branch in the remote.
      */
     public static void fetch(String remoteName, String remoteBranchName) {
-        if (!remoteDir(remoteName).exists()) {
+        File remoteGitletDir = remoteGitletDir(remoteName);
+        if (!localRemoteSourceFile(remoteName).exists()
+                || !remoteGitletDir.exists()) {
             System.out.println("Remote directory not found.");
             return;
         }
 
-        if (sync(remoteBranchName, cachedRemoteHead(remoteName,
-                remoteBranchName), remoteSource(remoteName), GITLET_DIR,
-                false) == 1) {
+        File branchHeadInRemote = branchHeadIn(remoteGitletDir,
+                remoteBranchName);
+        if (!branchHeadInRemote.exists()) {
             System.out.println("That remote does not have that branch.");
+            return;
         }
+
+        TreeSet<Commit> remoteAncestors = ancestors(remoteGitletDir,
+                remoteBranchName);
+        updateTarget(remoteGitletDir, GITLET_DIR, remoteAncestors);
+        writeContents(localRemoteBranchHead(remoteName, remoteBranchName),
+                remoteAncestors.last().hash());
     }
 
     /**
@@ -116,13 +147,13 @@ public class RemoteHelper {
     // ======================== private methods ========================
 
     /** Returns the local directory of the given remote. */
-    private static File remoteDir(String remoteName) {
+    static File localRemoteDir(String remoteName) {
         return join(REMOTES_DIR, remoteName);
     }
 
-    /** Returns the source of the given remote. */
-    private static File remoteSource(String remoteName) {
-        return join(REMOTES_DIR, remoteName, SOURCE);
+    /** Returns the file stores the path of the given remote. */
+    static File localRemoteSourceFile(String remoteName) {
+        return join(REMOTES_DIR, remoteName, "SOURCE");
     }
 
     /**
@@ -142,95 +173,51 @@ public class RemoteHelper {
     }
 
     /**
-     * Let the target repo synchronized with the source repo in the given
-     * branch. If the {@code targetBranch} does not exist in target repo, it
-     * will be created.
+     * Create a new branch in the specified gitlet repository.
      *
-     * @param sourceBranchName The source branch in the source repo.
-     * @param headInTarget The target branch head in the target repo.
-     * @param sourceRepo The {@code .gitlet} dir of the source repo.
-     * @param targetRepo The {@code .gitlet} dir of the target repo.
-     * @param isPushing Whether the method is used for push command.
-     * @return <p>
-     * {@code 0} if sync successes.
-     * </p>
-     * <p>
-     * {@code 1} if the branch does not exist in source repo.
-     * </p>
-     * <p>
-     * {@code 2} if the target branch’s head is not in the history of the source
-     * branch's head.
-     * </p>
+     * @param gitletDir The {@code .gitlet} dir of the specified repo.
+     * @param branchName The name of the branch.
      */
-    private static int sync(String sourceBranchName, File headInTarget,
-            File sourceRepo, File targetRepo, boolean isPushing) {
-        File headInSource = join(join(sourceRepo, HEADS), sourceBranchName);
-        if (!headInSource.exists()) {
-            return 1;
+    private static void createBranchIn(File gitletDir, String branchName) {
+        File branchHead = branchHeadIn(gitletDir, branchName);
+        if (branchHead.exists()) {
+            throw new GitletException("The branch does already exist");
         }
 
-        if (!headInTarget.exists()) {
-            writeContents(headInTarget, new Commit().hash());
-        }
-
-        String latestIdInTarget = readContentsAsString(headInTarget);
-        Commit latestInTarget = readCommit(latestIdInTarget, targetRepo);
-
-        String latestIdInSource = readContentsAsString(headInSource);
-        Set<Commit> historyOfSource = history(latestIdInSource, sourceRepo);
-        if (isPushing && !isSourceFastForwarded(historyOfSource,
-                latestInTarget)) {
-            return 2;
-        }
-
-        historyOfSource.add(readCommit(latestIdInSource, sourceRepo));
-        updateTarget(sourceRepo, targetRepo, historyOfSource);
-        setHead(headInTarget, latestIdInSource);
-        return 0;
+        writeContents(branchHead, new Commit().hash());
     }
 
-    /** Returns the head file caching from remote. */
-    private static File cachedRemoteHead(String remoteName, String branchName) {
-        return join(REMOTES_DIR, remoteName, branchName);
+    /**
+     * Returns the latest commit id in the specified branch of the given repo.
+     */
+    static String latestCommitIdIn(File gitletDir, String branchName) {
+        return readContentsAsString(branchHeadIn(gitletDir, branchName));
+    }
+
+    /**
+     * Returns the head file in local fetched from remote. The
+     * {@code heads/[remote name]} directory will be created if it does not
+     * exist.
+     */
+    private static File localRemoteBranchHead(String remoteName,
+            String branchName) {
+        join(HEADS_DIR, remoteName).mkdir();
+        return join(HEADS_DIR, remoteName, branchName);
     }
 
     /**
      * Returns {@code true} if the latest commit in source is fast forwarded,
      * otherwise {@code false}.
      */
-    private static boolean isSourceFastForwarded(Set<Commit> historyOfSource,
-            Commit latestCommitInTarget) {
-        return historyOfSource.contains(latestCommitInTarget);
-    }
+    private static boolean isRemoteFastForwarded(File remoteGitletDir,
+            String remoteBranchName, TreeSet<Commit> localAncestors) {
+        String latestCommitIdInRemote = latestCommitIdIn(remoteGitletDir,
+                remoteBranchName);
+        Commit latestCommitInRemote = readCommit(latestCommitIdInRemote,
+                remoteGitletDir);
 
-    /**
-     * Finds the history of the given commit in the given repo (Not including
-     * the given commit).
-     *
-     * @param commitId The id of the commit.
-     * @param repo The given {@code .gitlet} repo.
-     * @return A set view of the parents' id of the given commit in the given
-     * repo.
-     */
-    private static Set<Commit> history(String commitId, File repo) {
-        Commit commit = readCommit(commitId, repo);
-        String[] parents = commit.getParents();
-
-        HashSet<Commit> returnSet = new HashSet<>();
-        if (parents == null) {
-            return returnSet;
-        }
-
-        for (String parentId : parents) {
-            returnSet.add(Commit.readCommit(parentId));
-            returnSet.addAll(history(parentId, repo));
-        }
-        return returnSet;
-    }
-
-    /** Returns the given commit in the given repo. */
-    private static Commit readCommit(String commitId, File repo) {
-        return readObject(join(repo, OBJECTS, commitId), Commit.class);
+        return localAncestors.contains(latestCommitInRemote)
+                && localAncestors.last().equals(latestCommitInRemote);
     }
 
     /**
@@ -240,7 +227,7 @@ public class RemoteHelper {
     private static void updateTarget(File sourceRepo, File targetRepo,
             Set<Commit> commits) {
         for (Commit commit : commits) {
-            File commitFile = join(targetRepo, OBJECTS, commit.hash());
+            File commitFile = join(targetRepo, "objects", commit.hash());
             if (commitFile.exists()) {
                 continue;
             }
@@ -258,13 +245,13 @@ public class RemoteHelper {
             Commit commit) {
         for (String filename : commit.getTrackedFiles()) {
             String blobId = commit.hashOfTrackedFile(filename);
-            File blob = join(targetRepo, OBJECTS, blobId);
+            File blob = join(targetRepo, "objects", blobId);
             if (blob.exists()) {
                 continue;
             }
 
             String content = readContentsAsString(
-                    join(sourceRepo, OBJECTS, blobId));
+                    join(sourceRepo, "objects", blobId));
             writeContents(blob, content);
         }
     }

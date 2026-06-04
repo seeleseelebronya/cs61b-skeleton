@@ -3,6 +3,7 @@ package gitlet;
 import java.util.Map;
 import java.util.TreeSet;
 
+import static gitlet.Commit.*;
 import static gitlet.Repository.*;
 import static gitlet.Utils.*;
 
@@ -20,8 +21,8 @@ public class MergeHelper {
     public static Commit latestCommonAncestor(String branch1, String branch2) {
         // Tree set is used here so that we can find the latest commit in the
         // set easily.
-        TreeSet<Commit> commonAncestors = ancestors(branch1);
-        TreeSet<Commit> ancestorsOfB2 = ancestors(branch2);
+        TreeSet<Commit> commonAncestors = ancestors(GITLET_DIR, branch1);
+        TreeSet<Commit> ancestorsOfB2 = ancestors(GITLET_DIR, branch2);
         commonAncestors.retainAll(ancestorsOfB2);
         return commonAncestors.last();
     }
@@ -124,47 +125,14 @@ public class MergeHelper {
      * the absent files and files should be removed.
      */
     public static void saveChangesOfMerge(StagingArea stagingArea) {
-        for (Map.Entry<String, String> file
-                :stagingArea.getAddedFiles().entrySet()) {
+        for (Map.Entry<String, String> file : stagingArea.getAddedFiles()
+                .entrySet()) {
             String fileContent = readContentsAsString(
                     join(OBJECT_DIR, file.getValue()));
             writeContents(join(CWD, file.getKey()), fileContent);
         }
         for (String filename : stagingArea.getStagedForRemoval()) {
             restrictedDelete(filename);
-        }
-    }
-
-    // ======================== private methods ========================
-
-    /**
-     * Returns a set view of the ancestors of the given commit. Assume that the
-     * given branch does exist.
-     */
-    private static TreeSet<Commit> ancestors(String branchName) {
-        String latestCommitIdOfBranch = readContentsAsString(
-                join(HEADS_DIR, branchName));
-        TreeSet<Commit> ancestors = new TreeSet<>();
-        dfs(ancestors, latestCommitIdOfBranch);
-        return ancestors;
-    }
-
-    /**
-     * Search all the ancestors of the given commit with DFS. Assume that the
-     * given return set and commit does exist.
-     *
-     * @param returnSet The set to add ancestors of the given commit.
-     * @param commitId The id of the commit.
-     */
-    private static void dfs(TreeSet<Commit> returnSet, String commitId) {
-        Commit commit = Commit.readCommit(commitId);
-        returnSet.add(commit);
-        if (commit.getParents() == null) {
-            return;
-        }
-
-        for (String parentId : commit.getParents()) {
-            dfs(returnSet, parentId);
         }
     }
 }

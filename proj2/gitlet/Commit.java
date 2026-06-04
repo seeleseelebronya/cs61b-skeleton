@@ -1,15 +1,17 @@
 package gitlet;
 
 
+import java.io.File;
 import java.io.Serializable;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.TreeSet;
 
+import static gitlet.RemoteHelper.branchHeadIn;
+import static gitlet.RemoteHelper.*;
 import static gitlet.Utils.*;
 
 /**
@@ -200,6 +202,45 @@ public class Commit implements Comparable<Commit>, Serializable {
      */
     public static Commit readCommit(String commitId) {
         return readObject(join(Repository.OBJECT_DIR, commitId), Commit.class);
+    }
+
+    /** Returns the given commit in the given repo. */
+    public static Commit readCommit(String commitId, File repo) {
+        return readObject(join(repo, "objects", commitId), Commit.class);
+    }
+
+    /**
+     * Returns a set view of the ancestors of the given commit. Assume that the
+     * given branch does exist.
+     */
+    public static TreeSet<Commit> ancestors(File gitletDir,
+            String branchName) {
+        String latestCommitIdOfBranch = readContentsAsString(
+                branchHeadIn(gitletDir, branchName));
+        TreeSet<Commit> ancestors = new TreeSet<>();
+        dfs(ancestors, latestCommitIdOfBranch, gitletDir);
+        return ancestors;
+    }
+
+    /**
+     * Search all the ancestors of the given commit with DFS. Assume that the
+     * given return set and commit does exist.
+     *
+     * @param returnSet The set to add ancestors of the given commit.
+     * @param commitId The id of the commit.
+     * @param gitletDir The {@code gitlet} directory.
+     */
+    private static void dfs(TreeSet<Commit> returnSet, String commitId,
+            File gitletDir) {
+        Commit commit = readCommit(commitId, gitletDir);
+        returnSet.add(commit);
+        if (commit.getParents() == null) {
+            return;
+        }
+
+        for (String parentId : commit.getParents()) {
+            dfs(returnSet, parentId, gitletDir);
+        }
     }
 
     // ======================== private methods ========================

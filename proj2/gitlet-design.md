@@ -380,13 +380,14 @@ CWD                             <==== Whatever the current working directory is.
     │   │                             including heads.
     │   ├── heads               <==== The heads in this repository.
     │   │   ├── master          <==== The default head (master branch).
+    │   │   ├── origin          <==== The remote branches directory.
+    │   │   │   └── master      <==== A branch fetched from the remote 
+    │   │   │                         repository.
     │   │   └── ...
     │   │
     │   └── remotes             <==== The remotes in this repository.
     │       ├── origin          <==== A remote named `origin`.
-    │       │   ├── SOURCE      <==== The source (path) of the remote.
-    │       │   ├── master      <==== The master branch in the remote.
-    │       │   └── ...         <==== Other branches.
+    │       │   └── SOURCE      <==== The source (path) of the remote.
     │       │
     │       └── ...
     │
