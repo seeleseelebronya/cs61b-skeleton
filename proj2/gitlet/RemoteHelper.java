@@ -141,7 +141,8 @@ public class RemoteHelper {
      * @param remoteBranchName The name of the branch in the remote.
      */
     public static void pull(String remoteName, String remoteBranchName) {
-        // TODO
+        fetch(remoteName, remoteBranchName);
+        merge(remoteName + File.separator + remoteBranchName);
     }
 
     // ======================== private methods ========================
@@ -206,7 +207,7 @@ public class RemoteHelper {
     }
 
     /**
-     * Returns {@code true} if the latest commit in source is fast forwarded,
+     * Returns {@code true} if the latest commit in remote is fast forwarded,
      * otherwise {@code false}.
      */
     private static boolean isRemoteFastForwarded(File remoteGitletDir,
@@ -216,8 +217,8 @@ public class RemoteHelper {
         Commit latestCommitInRemote = readCommit(latestCommitIdInRemote,
                 remoteGitletDir);
 
-        return localAncestors.contains(latestCommitInRemote)
-                && localAncestors.last().equals(latestCommitInRemote);
+        return !localAncestors.contains(latestCommitInRemote)
+                && !localAncestors.last().equals(latestCommitInRemote);
     }
 
     /**
