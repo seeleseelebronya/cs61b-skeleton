@@ -5,19 +5,19 @@ import byow.TileEngine.TERenderer;
 import byow.TileEngine.TETile;
 import byow.TileEngine.Tileset;
 
-import static byow.TileEngine.Tileset.WALL;
+import static byow.TileEngine.Tileset.*;
 
 /**
  * Draws a world consisting of hexagonal regions.
  */
 public class HexWorld {
-    private static final int WIDTH = 60;
-    private static final int HEIGHT = 30;
+    private static final int WIDTH = 120;
+    private static final int HEIGHT = 60;
     private static final int LENGTH = 5;
 
     public static void addHexagon(TETile[][] world, int x, int y, int length,
             TETile type) {
-        Hexagon hexagon = new Hexagon(length, x, y, type);
+        Hexagon hexagon = new Hexagon(length, new int[]{x, y}, type);
         hexagon.print(world);
     }
 
@@ -33,7 +33,20 @@ public class HexWorld {
             }
         }
 
-        addHexagon(world, 0, 0, LENGTH, WALL);
+        Hexagon h = new Hexagon(LENGTH, new int[]{60, 30}, TREE);
+        Hexagon up = new Hexagon(LENGTH, h.upCoordinate(), WALL);
+        up.printAround(world);
+        Hexagon leftUp = new Hexagon(LENGTH, h.leftUpCoordinate(), FLOOR);
+        leftUp.printAround(world);
+        Hexagon rightUp = new Hexagon(LENGTH, h.rightUpCoordinate(), FLOWER);
+        rightUp.printAround(world);
+        Hexagon down = new Hexagon(LENGTH, h.downCoordinate(), GRASS);
+        down.printAround(world);
+        Hexagon leftDown = new Hexagon(LENGTH, h.leftDownCoordinate(), WATER);
+        leftDown.printAround(world);
+        Hexagon rightDown = new Hexagon(LENGTH, h.rightDownCoordinate(),
+                MOUNTAIN);
+        rightDown.printAround(world);
 
         ter.renderFrame(world);
     }
