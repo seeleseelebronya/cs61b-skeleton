@@ -15,9 +15,9 @@ public class HexWorld {
     private static final int HEIGHT = 30;
     private static final int LENGTH = 5;
 
-    public static void addHexagon(TETile[][] world, int x, int y, int width,
+    public static void addHexagon(TETile[][] world, int x, int y, int length,
             TETile type) {
-        Hexagon hexagon = new Hexagon(width, x, y, type);
+        Hexagon hexagon = new Hexagon(length, x, y, type);
         hexagon.print(world);
     }
 
