@@ -1,6 +1,8 @@
 package byow.Core;
 
+import byow.TileEngine.TERenderer;
 import byow.TileEngine.TETile;
+import byow.TileEngine.Tileset;
 
 import java.security.InvalidParameterException;
 import java.util.HashSet;
@@ -51,6 +53,22 @@ public class Room {
         return new int[]{x, y};
     }
 
+    /**
+     * Returns whether the room is valid (i.e. the room is inside the world
+     * and not joint with the generated rooms).
+     */
+    public boolean isValid(World world) {
+        if (!isInside(world)) {
+            return false;
+        }
+        for (Room room : world.rooms()) {
+            if (this.isJointWith(room)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Returns whether the room is inside the specified world. */
     public boolean isInside(World world) {
         return upRightCoordinateOfX() < world.width()
@@ -67,6 +85,14 @@ public class Room {
         return yCoordinate() + _height - 1;
     }
 
+    /** Returns whether this room is joint with another room. */
+    private boolean isJointWith(Room another) {
+        return Math.abs(this.xCoordinate() - another.xCoordinate())
+               < Math.max(this._width, another._width)
+               || Math.abs(this.yCoordinate() - another.yCoordinate())
+               < Math.max(this._height, another._height);
+    }
+
     /**
      * Get a set view of the coordinates of edges of the room.
      *
@@ -79,7 +105,7 @@ public class Room {
             edgeCoordinates.add(
                     new int[]{xCoordinate() + i, upRightCoordinateOfY()});
         }
-        for (int j = 1; j < _height; j += 1) {
+        for (int j = 0; j < _height; j += 1) {
             edgeCoordinates.add(new int[]{xCoordinate(), yCoordinate() + j});
             edgeCoordinates.add(
                     new int[]{upRightCoordinateOfX(), yCoordinate() + j});
@@ -102,5 +128,20 @@ public class Room {
             }
         }
         return insideTilesCoordinates;
+    }
+
+    /** Renders the room in the world. */
+    public void render(TERenderer ter, World world) {
+        for (int[] coordinate : edgeCoordinates()) {
+            int x = coordinate[0];
+            int y = coordinate[1];
+            world.tiles()[x][y] = Tileset.WALL;
+        }
+        for (int[] coordinate : insideTilesCoordinates()) {
+            int x = coordinate[0];
+            int y = coordinate[1];
+            world.tiles()[x][y] = Tileset.FLOOR;
+        }
+        ter.renderFrame(world.tiles());
     }
 }
