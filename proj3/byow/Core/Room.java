@@ -17,12 +17,13 @@ public class Room {
     /**
      * The constructor of a Room.
      *
-     * @param coordinate    The coordinate (x, y) of the down left corner of
-     *                      this Room.
-     * @param width         The width of the room.
-     * @param height        The height of the room.
-     * @throws InvalidParameterException    Throws it if the coordinate is not
-     *                                      a 2D array.
+     * @param coordinate The coordinate (x, y) of the down left corner of
+     *                   this Room.
+     * @param width      The width of the room.
+     * @param height     The height of the room.
+     *
+     * @throws InvalidParameterException Throws it if the coordinate's
+     *                                   length is not 2.
      */
     public Room(int[] coordinate, int width, int height) {
         if (coordinate.length != 2) {
@@ -53,8 +54,9 @@ public class Room {
     /** Returns whether the room is inside the specified world. */
     public boolean isInside(World world) {
         return upRightCoordinateOfX() < world.width()
-                && upRightCoordinateOfY() < world.height();
+               && upRightCoordinateOfY() < world.height();
     }
+
     /** Returns the x coordinate of up right corner of the room. */
     private int upRightCoordinateOfX() {
         return xCoordinate() + _width - 1;
@@ -67,19 +69,20 @@ public class Room {
 
     /**
      * Get a set view of the coordinates of edges of the room.
-     * @return      A HashSet contains coordinates of edges.
+     *
+     * @return A HashSet contains coordinates of edges.
      */
     public Set<int[]> edgeCoordinates() {
         HashSet<int[]> edgeCoordinates = new HashSet<>();
         for (int i = 0; i < _width; i += 1) {
             edgeCoordinates.add(new int[]{xCoordinate() + i, yCoordinate()});
-            edgeCoordinates.add(new int[]{xCoordinate() + i,
-                                upRightCoordinateOfY()});
+            edgeCoordinates.add(
+                    new int[]{xCoordinate() + i, upRightCoordinateOfY()});
         }
         for (int j = 1; j < _height; j += 1) {
             edgeCoordinates.add(new int[]{xCoordinate(), yCoordinate() + j});
-            edgeCoordinates.add(new int[]{upRightCoordinateOfX(),
-                                yCoordinate() + j});
+            edgeCoordinates.add(
+                    new int[]{upRightCoordinateOfX(), yCoordinate() + j});
         }
         return edgeCoordinates;
     }
