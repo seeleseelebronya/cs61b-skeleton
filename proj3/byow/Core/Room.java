@@ -72,12 +72,14 @@ public class Room {
     public Set<int[]> edgeCoordinates() {
         HashSet<int[]> edgeCoordinates = new HashSet<>();
         for (int i = 0; i < _width; i += 1) {
-            edgeCoordinates.add(new int[]{i, yCoordinate()});
-            edgeCoordinates.add(new int[]{i, upRightCoordinateOfY()});
+            edgeCoordinates.add(new int[]{xCoordinate() + i, yCoordinate()});
+            edgeCoordinates.add(new int[]{xCoordinate() + i,
+                                upRightCoordinateOfY()});
         }
         for (int j = 1; j < _height; j += 1) {
-            edgeCoordinates.add(new int[]{xCoordinate(), j});
-            edgeCoordinates.add(new int[]{upRightCoordinateOfY(), j});
+            edgeCoordinates.add(new int[]{xCoordinate(), yCoordinate() + j});
+            edgeCoordinates.add(new int[]{upRightCoordinateOfX(),
+                                yCoordinate() + j});
         }
         return edgeCoordinates;
     }
