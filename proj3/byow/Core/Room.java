@@ -90,6 +90,17 @@ public class Room {
     /**
      * Get a set view of the coordinates of tiles inside the room
      * (not including edges).
+     *
+     * @return A HashSet contains the coordinates of tiles inside.
      */
-    // TODO
+    public Set<int[]> insideTilesCoordinates() {
+        HashSet<int[]> insideTilesCoordinates = new HashSet<>();
+        for (int i = xCoordinate() + 1; i < upRightCoordinateOfX(); i += 1) {
+            for (int j = yCoordinate() + 1; j < upRightCoordinateOfY();
+                 j += 1) {
+                insideTilesCoordinates.add(new int[]{i, j});
+            }
+        }
+        return insideTilesCoordinates;
+    }
 }
