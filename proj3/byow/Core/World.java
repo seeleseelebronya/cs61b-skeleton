@@ -1,14 +1,14 @@
 package byow.Core;
 
+import java.util.HashSet;
+import java.util.Random;
+import java.util.Set;
+
 import byow.TileEngine.TERenderer;
 import byow.TileEngine.TETile;
 import byow.TileEngine.Tileset;
 
 import static byow.Core.RandomUtils.*;
-
-import java.util.HashSet;
-import java.util.Random;
-import java.util.Set;
 
 /**
  * This class represent a world including rooms and hallways.
@@ -26,8 +26,9 @@ public class World {
     private TETile[][] _tiles;
     private final int _width;
     private final int _height;
-    private final Random _random;
+    private final Random _seed;
     private Set<Room> _rooms;
+    private Set<Hallway> _hallways;
 
     /**
      * The constructor of a new, empty world.
@@ -38,8 +39,9 @@ public class World {
     public World(int width, int height, int seed) {
         _width = width;
         _height = height;
-        _random = new Random(seed);
+        _seed = new Random(seed);
         _rooms = new HashSet<>();
+        _hallways = new HashSet<>();
         _tiles = new TETile[_width][_height];
     }
 
@@ -63,25 +65,13 @@ public class World {
         return _rooms;
     }
 
-    /** Generates random count of rooms. */
-    public void genRooms() {
-        int roomsCount = uniform(_random, MIN_ROOMS, MAX_ROOMS);
-        for (int i = 0; i < roomsCount; i += 1) {
-            Room room;
-            do {
-                room = genRandRoom();
-            } while (!room.isValid(this));
-            _rooms.add(room);
-        }
+    public Set<Hallway> hallways() {
+        return _hallways;
     }
 
-    /** Returns a random room (might not valid). */
-    private Room genRandRoom() {
-        int x= uniform(_random, 0, _width - 1);
-        int y= uniform(_random, 0, _height - 1);
-        int width = uniform(_random, MIN_WIDTH, MAX_WIDTH);
-        int height = uniform(_random, MIN_HEIGHT, MAX_HEIGHT);
-        return new Room(new int[]{x, y}, width, height);
+    /** Returns the seed of the world. */
+    public Random seed() {
+        return _seed;
     }
 
     /** Render the world. */
@@ -93,19 +83,29 @@ public class World {
         }
 
         for (Room room : _rooms) {
-            room.render(ter, this);
+            room.setTiles(this);
         }
+
+        for (Hallway hallway : _hallways) {
+            hallway.setTiles(this);
+        }
+
+        ter.renderFrame(this._tiles);
     }
 
     public static void main(String[] args) {
         final int WIDTH = 80;
-        final int HEIGHT = 30;
+        final int HEIGHT = 45;
 
         TERenderer ter = new TERenderer();
         ter.initialize(WIDTH, HEIGHT);
 
         World world = new World(WIDTH, HEIGHT,99);
-        world.genRooms();
+        Room down = new Room(40, 15, 5, 5);
+        Room up = new Room(42, 25, 5, 5);
+        world._rooms.add(down);
+        world._rooms.add(up);
+        Hallway.genVertex(world, down, up);
         world.render(ter);
     }
 }

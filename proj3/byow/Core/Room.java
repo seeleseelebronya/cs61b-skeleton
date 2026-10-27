@@ -5,6 +5,7 @@ import byow.TileEngine.Tileset;
 
 import java.security.InvalidParameterException;
 import java.util.HashSet;
+import java.util.Random;
 import java.util.Set;
 
 /**
@@ -65,14 +66,24 @@ public class Room {
                && right() < world.height();
     }
 
-    /** Returns the x coordinate of right edge of the room. */
-    private int up() {
-        return _x + _width - 1;
+    /** Returns the y coordinate of up edge of the room. */
+    public int up() {
+        return _y + _height - 1;
     }
 
-    /** Returns the y coordinate of up edge of the room. */
-    private int right() {
-        return _y + _height - 1;
+    /** Returns the y coordinate of down edge of the room. */
+    public int down() {
+        return _y;
+    }
+
+    /** Returns the x coordinate of left edge of the room. */
+    public int left() {
+        return _x;
+    }
+
+    /** Returns the x coordinate of right edge of the room. */
+    public int right() {
+        return _x + _width - 1;
     }
 
     /** Returns whether this room is joint with another room. */
@@ -91,14 +102,14 @@ public class Room {
     public Set<int[]> edgeCoordinates() {
         HashSet<int[]> edgeCoordinates = new HashSet<>();
         for (int i = 0; i < _width; i += 1) {
-            edgeCoordinates.add(new int[]{_x + i, _y});
-            edgeCoordinates.add(
-                    new int[]{_x + i, right()});
+            int x = _x + i;
+            edgeCoordinates.add(new int[]{x, down()});
+            edgeCoordinates.add(new int[]{x, up()});
         }
         for (int j = 0; j < _height; j += 1) {
-            edgeCoordinates.add(new int[]{_x, _y + j});
-            edgeCoordinates.add(
-                    new int[]{up(), _y + j});
+            int y = _y + j;
+            edgeCoordinates.add(new int[]{left(), y});
+            edgeCoordinates.add(new int[]{right(), y});
         }
         return edgeCoordinates;
     }
@@ -111,9 +122,8 @@ public class Room {
      */
     public Set<int[]> insideTilesCoordinates() {
         HashSet<int[]> insideTilesCoordinates = new HashSet<>();
-        for (int i = _x + 1; i < up(); i += 1) {
-            for (int j = _y + 1; j < right();
-                 j += 1) {
+        for (int i = left() + 1; i < right(); i += 1) {
+            for (int j = down() + 1; j < up(); j += 1) {
                 insideTilesCoordinates.add(new int[]{i, j});
             }
         }
@@ -121,7 +131,7 @@ public class Room {
     }
 
     /** Renders the room in the world. */
-    public void render(TERenderer ter, World world) {
+    public void setTiles(World world) {
         for (int[] coordinate : edgeCoordinates()) {
             int x = coordinate[0];
             int y = coordinate[1];
@@ -132,6 +142,5 @@ public class Room {
             int y = coordinate[1];
             world.tiles()[x][y] = Tileset.FLOOR;
         }
-        ter.renderFrame(world.tiles());
     }
 }
