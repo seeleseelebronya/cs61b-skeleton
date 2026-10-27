@@ -1,7 +1,6 @@
 package byow.Core;
 
 import byow.TileEngine.TERenderer;
-import byow.TileEngine.TETile;
 import byow.TileEngine.Tileset;
 
 import java.security.InvalidParameterException;
@@ -12,14 +11,17 @@ import java.util.Set;
  * This class represent a single room in a world.
  */
 public class Room {
-    private final int[] _coordinate;
+    private final int _x;
+    private final int _y;
     private final int _width;
     private final int _height;
 
     /**
      * The constructor of a Room.
      *
-     * @param coordinate The coordinate (x, y) of the down left corner of
+     * @param x          The x coordinate of the down left corner of
+     *                   this Room.
+     * @param y          The y coordinate of the down left corner of
      *                   this Room.
      * @param width      The width of the room.
      * @param height     The height of the room.
@@ -27,29 +29,17 @@ public class Room {
      * @throws InvalidParameterException Throws it if the coordinate's
      *                                   length is not 2.
      */
-    public Room(int[] coordinate, int width, int height) {
-        if (coordinate.length != 2) {
-            throw new InvalidParameterException();
-        }
-        _coordinate = coordinate;
+    public Room(int x, int y,int width, int height) {
+        _x = x;
+        _y = y;
         _width = width;
         _height = height;
     }
 
-    /** Returns the x coordinate of the room. */
-    public int xCoordinate() {
-        return _coordinate[0];
-    }
-
-    /** Returns the y coordinate of the room. */
-    public int yCoordinate() {
-        return _coordinate[1];
-    }
-
     /** Returns the coordinate of center of the room. */
     public int[] center() {
-        int x = xCoordinate() + _width / 2;
-        int y = yCoordinate() + _height / 2;
+        int x = _x + _width / 2;
+        int y = _y + _height / 2;
         return new int[]{x, y};
     }
 
@@ -71,25 +61,25 @@ public class Room {
 
     /** Returns whether the room is inside the specified world. */
     public boolean isInside(World world) {
-        return upRightCoordinateOfX() < world.width()
-               && upRightCoordinateOfY() < world.height();
+        return up() < world.width()
+               && right() < world.height();
     }
 
-    /** Returns the x coordinate of up right corner of the room. */
-    private int upRightCoordinateOfX() {
-        return xCoordinate() + _width - 1;
+    /** Returns the x coordinate of right edge of the room. */
+    private int up() {
+        return _x + _width - 1;
     }
 
-    /** Returns the y coordinate of up right corner of the room. */
-    private int upRightCoordinateOfY() {
-        return yCoordinate() + _height - 1;
+    /** Returns the y coordinate of up edge of the room. */
+    private int right() {
+        return _y + _height - 1;
     }
 
     /** Returns whether this room is joint with another room. */
     private boolean isJointWith(Room another) {
-        return Math.abs(this.xCoordinate() - another.xCoordinate())
+        return Math.abs(this._x - another._x)
                < Math.max(this._width, another._width)
-               || Math.abs(this.yCoordinate() - another.yCoordinate())
+               || Math.abs(this._y - another._y)
                < Math.max(this._height, another._height);
     }
 
@@ -101,14 +91,14 @@ public class Room {
     public Set<int[]> edgeCoordinates() {
         HashSet<int[]> edgeCoordinates = new HashSet<>();
         for (int i = 0; i < _width; i += 1) {
-            edgeCoordinates.add(new int[]{xCoordinate() + i, yCoordinate()});
+            edgeCoordinates.add(new int[]{_x + i, _y});
             edgeCoordinates.add(
-                    new int[]{xCoordinate() + i, upRightCoordinateOfY()});
+                    new int[]{_x + i, right()});
         }
         for (int j = 0; j < _height; j += 1) {
-            edgeCoordinates.add(new int[]{xCoordinate(), yCoordinate() + j});
+            edgeCoordinates.add(new int[]{_x, _y + j});
             edgeCoordinates.add(
-                    new int[]{upRightCoordinateOfX(), yCoordinate() + j});
+                    new int[]{up(), _y + j});
         }
         return edgeCoordinates;
     }
@@ -121,8 +111,8 @@ public class Room {
      */
     public Set<int[]> insideTilesCoordinates() {
         HashSet<int[]> insideTilesCoordinates = new HashSet<>();
-        for (int i = xCoordinate() + 1; i < upRightCoordinateOfX(); i += 1) {
-            for (int j = yCoordinate() + 1; j < upRightCoordinateOfY();
+        for (int i = _x + 1; i < up(); i += 1) {
+            for (int j = _y + 1; j < right();
                  j += 1) {
                 insideTilesCoordinates.add(new int[]{i, j});
             }
