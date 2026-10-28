@@ -95,10 +95,9 @@ public class Room {
 
     /** Returns whether this room is joint with another room. */
     private boolean isJointWith(Room another) {
-        return Math.abs(this._x - another._x)
-               < Math.max(this._width, another._width)
-               || Math.abs(this._y - another._y)
-               < Math.max(this._height, another._height);
+        return (this.up() < another.down() || another.up() < this.down())
+               && (this.left() > another.right()
+                  || this.right() < another.left());
     }
 
     /**
