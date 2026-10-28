@@ -70,6 +70,12 @@ public class World {
         return _seed;
     }
 
+    /** Generates a new room in the empty world. */
+    public void genFirstRoom() {
+        // TODO: refactor to random generation at center.
+        _rooms.add(new Room(0, 0, 5, 5));
+    }
+
     /** Render the world. */
     public void render(TERenderer ter) {
         for (int x = 0; x < _width; x += 1) {
