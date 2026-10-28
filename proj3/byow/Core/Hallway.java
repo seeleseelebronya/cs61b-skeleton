@@ -81,8 +81,8 @@ public class Hallway {
         int left = Math.max(down.left(), up.left());
         int right = Math.min(down.right(), up.right());
         if (left >= right) {
-            System.out.println("Can't generate a vetex hallway.");
-            throw new IllegalArgumentException();
+            throw new IllegalArgumentException("Can't generate a vertex "
+                                             + "hallway");
         }
 
         int x = uniform(world.seed(), left, right - width);
