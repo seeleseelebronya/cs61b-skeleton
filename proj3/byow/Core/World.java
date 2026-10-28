@@ -71,9 +71,28 @@ public class World {
     }
 
     /** Generates a new room in the empty world. */
-    public void genFirstRoom() {
+    public Room genFirstRoom() {
         // TODO: refactor to random generation at center.
-        _rooms.add(new Room(0, 0, 5, 5));
+        Room first = new Room(0, 0, 5, 5);
+        _rooms.add(first);
+        return first;
+    }
+
+    /** Generates new rooms and hallways (minimum version). */
+    public void genRooms() {
+        Room current = genFirstRoom();
+        while (true) {
+            Room newRoom = current.genRoomAtAbove(this);
+            if (newRoom == null) {
+                break;
+            }
+            if (!newRoom.isValid(this)) {
+                continue;
+            }
+            _rooms.add(newRoom);
+            Hallway.genVertex(this, current, newRoom);
+            current = newRoom;
+        }
     }
 
     /** Render the world. */
