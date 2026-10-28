@@ -11,15 +11,20 @@ import java.util.Set;
  * This class represent a single room in a world.
  */
 public class Room {
-    private static final int MIN_WIDTH = 3;
-    private static final int MAX_WIDTH = 7;
-    private static final int MIN_HEIGHT = 3;
-    private static final int MAX_HEIGHT = 7;
+    private static final int MIN_WIDTH = 5;
+    private static final int MAX_WIDTH = 16;
+    private static final int MIN_HEIGHT = 5;
+    private static final int MAX_HEIGHT = 9;
 
     private final int _x;
     private final int _y;
     private final int _width;
     private final int _height;
+
+    public Room above;
+    public Room below;
+    public Room left;
+    public Room right;
 
     /**
      * The constructor of a Room.
