@@ -153,7 +153,7 @@ public class Room {
      * @return      The generated room, or null if there is no space in given
      *              world.
      */
-    public Room generateRoomAtAbove(World world) {
+    public Room genRoomAtAbove(World world) {
         if (world.height() - this.up() < MAX_HEIGHT) {
             return null;
         }
