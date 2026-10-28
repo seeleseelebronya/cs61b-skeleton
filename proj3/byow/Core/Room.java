@@ -166,7 +166,8 @@ public class Room {
         int width = uniform(world.seed(), MIN_WIDTH, MAX_WIDTH + 1);
         int height = uniform(world.seed(), MIN_HEIGHT, MAX_HEIGHT + 1);
         int dx = uniform(world.seed(), 3 - width, _width - 2);
-        int dy = uniform(world.seed(), 3 - height, _height - 2);
+        int dy = uniform(world.seed(), _height + Hallway.MIN_LENGTH,
+                      _height + Hallway.MAX_LENGTH);
         return new Room(_x + dx, _y + dy, width, height);
     }
 }
