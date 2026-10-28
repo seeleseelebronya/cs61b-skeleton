@@ -68,11 +68,23 @@ public class Hallway {
         }
     }
 
+    /**
+     * Generates a vertex hallway to connect two rooms (down and up).
+     *
+     * @param world     The target world.
+     * @param down      The room at bottom.
+     * @param up        The room at above.
+     */
     public static void genVertex(World world, Room down, Room up) {
         int length = up.down() - down.up() - 1;
-        int width = 1;
+        int width = MIN_WIDTH;
         int left = Math.max(down.left(), up.left());
         int right = Math.min(down.right(), up.right());
+        if (left >= right) {
+            System.out.println("Can't generate a vetex hallway.");
+            throw new IllegalArgumentException();
+        }
+
         int x = uniform(world.seed(), left, right - width);
         int y = down.up() + 1;
         world.hallways().add(new Hallway(x, y, length, width));
