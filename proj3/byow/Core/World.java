@@ -16,10 +16,6 @@ import static byow.Core.RandomUtils.*;
  * will lose.
  */
 public class World {
-    private static final int MIN_WIDTH = 3;
-    private static final int MAX_WIDTH = 7;
-    private static final int MIN_HEIGHT = 3;
-    private static final int MAX_HEIGHT = 7;
     private static final int MIN_ROOMS = 5;
     private static final int MAX_ROOMS = 8;
 
