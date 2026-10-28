@@ -1,9 +1,8 @@
 package byow.Core;
 
-import byow.TileEngine.TERenderer;
 import byow.TileEngine.Tileset;
+import static byow.Core.RandomUtils.*;
 
-import java.security.InvalidParameterException;
 import java.util.HashSet;
 import java.util.Random;
 import java.util.Set;
@@ -31,9 +30,6 @@ public class Room {
      *                   this Room.
      * @param width      The width of the room.
      * @param height     The height of the room.
-     *
-     * @throws InvalidParameterException Throws it if the coordinate's
-     *                                   length is not 2.
      */
     public Room(int x, int y,int width, int height) {
         _x = x;
@@ -147,5 +143,25 @@ public class Room {
             int y = coordinate[1];
             world.tiles()[x][y] = Tileset.FLOOR;
         }
+    }
+
+    /**
+     * Generates a new room at above of this room.
+     *
+     * @param world The specified world.
+     *
+     * @return      The generated room, or null if there is no space in given
+     *              world.
+     */
+    public Room generateRoomAtAbove(World world) {
+        if (world.height() - this.up() < MAX_HEIGHT) {
+            return null;
+        }
+
+        int width = uniform(world.seed(), MIN_WIDTH, MAX_WIDTH + 1);
+        int height = uniform(world.seed(), MIN_HEIGHT, MAX_HEIGHT + 1);
+        int dx = uniform(world.seed(), 3 - width, _width - 2);
+        int dy = uniform(world.seed(), 3 - height, _height - 2);
+        return new Room(_x + dx, _y + dy, width, height);
     }
 }
