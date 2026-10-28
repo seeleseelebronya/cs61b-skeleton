@@ -122,11 +122,8 @@ public class World {
         ter.initialize(WIDTH, HEIGHT);
 
         World world = new World(WIDTH, HEIGHT,99);
-        Room down = new Room(40, 15, 5, 5);
-        Room up = new Room(42, 25, 5, 5);
-        world._rooms.add(down);
-        world._rooms.add(up);
-        Hallway.genVertex(world, down, up);
+        world.genRooms();
+
         world.render(ter);
     }
 }
