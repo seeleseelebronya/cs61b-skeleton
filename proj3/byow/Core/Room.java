@@ -68,8 +68,9 @@ public class Room {
 
     /** Returns whether the room is inside the specified world. */
     public boolean isInside(World world) {
-        return up() < world.width()
-               && right() < world.height();
+        return right() < world.width()
+               && up() < world.height()
+               && _x >= 0 && _y >= 0;
     }
 
     /** Returns the y coordinate of up edge of the room. */
