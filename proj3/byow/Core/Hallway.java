@@ -72,7 +72,7 @@ public class Hallway {
      * Generates a vertex hallway to connect two rooms (down and up).
      *
      * @param world     The target world.
-     * @param down      The room at bottom.
+     * @param down      The room at below.
      * @param up        The room at above.
      */
     public static void genVertex(World world, Room down, Room up) {
