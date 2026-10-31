@@ -89,9 +89,4 @@ public class Hallway {
         int y = down.up() + 1;
         world.hallways().add(new Hallway(x, y, length, width));
     }
-
-    /** Generates a random width. */
-    private static int widthGenerator(Random random) {
-        return uniform(random, MIN_WIDTH, MAX_WIDTH + 1);
-    }
 }
