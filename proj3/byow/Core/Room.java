@@ -170,4 +170,12 @@ public class Room {
                       _height + Hallway.MAX_LENGTH);
         return new Room(_x + dx, _y + dy, width, height);
     }
+
+    public Room genTurnAbove(World world, Room upRight) {
+        int width = 3;
+        int height = 3;
+        int dx = uniform(world.seed(), 0, _width - 2);
+        int dy = uniform(world.seed(), 0, upRight._height - 2);
+        return new Room(_x + dx, upRight._y + dy, width, height);
+    }
 }

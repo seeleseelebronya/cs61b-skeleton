@@ -12,7 +12,7 @@ public class Hallway {
      *      (x,y) <- ·
      */
 
-    public static final int MIN_LENGTH = 3;
+    public static final int MIN_LENGTH = 0;
     public static final int MAX_LENGTH = 6;
 
     private final int _x;
@@ -33,23 +33,26 @@ public class Hallway {
 
     /** Sets the tiles of the hallway in the world. */
     public void setTiles(World world) {
-        int x = _x + _direction._dx;
-        int y = _y + _direction._dy;
+        int dx = _direction._dx;
+        int dy = _direction._dy;
+        int x = _x + dx;
+        int y = _y + dy;
         for (int i = 0; i < _length; i += 1) {
             world.tiles()[x][y] = Tileset.FLOOR;
-            if (_direction._dx == 0) {
+            if (dx == 0) {
                 world.tiles()[x - 1][y] = Tileset.WALL;
                 world.tiles()[x + 1][y] = Tileset.WALL;
             } else {
                 world.tiles()[x][y - 1] = Tileset.WALL;
                 world.tiles()[x][y + 1] = Tileset.WALL;
             }
-            x += _direction._dx;
-            y += _direction._dy;
+            x += dx;
+            y += dy;
         }
 
         world.tiles()[_x][_y] = Tileset.FLOOR;
-        world.tiles()[_x][_y + _length + 1] = Tileset.FLOOR;
+        int d = _length + 1;
+        world.tiles()[_x + d * dx][_y + d * dy] = Tileset.FLOOR;
     }
 
     /**
@@ -71,5 +74,19 @@ public class Hallway {
         int x = uniform(world.seed(), left + 1, right);
         int y = down.up();
         world.hallways().add(new Hallway(x, y, length, Direction.UP));
+    }
+
+    public static void genHorizonal(World world, Room left, Room right) {
+        int length = right.left() - left.right() - 1;
+        int down = Math.max(left.down(), right.down());
+        int up = Math.min(left.up(), right.up());
+        if (down >= up) {
+            throw new IllegalArgumentException("Can't generate a horizonal "
+                                               + "hallway");
+        }
+
+        int x = left.right();
+        int y = uniform(world.seed(), down + 1, up);
+        world.hallways().add(new Hallway(x, y, length, Direction.RIGHT));
     }
 }

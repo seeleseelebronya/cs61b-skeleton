@@ -122,8 +122,31 @@ public class World {
         ter.initialize(WIDTH, HEIGHT);
 
         World world = new World(WIDTH, HEIGHT,99);
+        genUprightTest(world);
+
+        world.render(ter);
+    }
+
+    private static void genAbove() {
+        final int WIDTH = 80;
+        final int HEIGHT = 45;
+
+        TERenderer ter = new TERenderer();
+        ter.initialize(WIDTH, HEIGHT);
+
+        World world = new World(WIDTH, HEIGHT,99);
         world.genRooms();
 
         world.render(ter);
+    }
+
+    public static void genUprightTest(World world) {
+        Room first = world.genFirstRoom();
+        Room upRight = new Room(6, 6, 5, 5);
+        world.rooms().add(upRight);
+        Room turn = first.genTurnAbove(world, upRight);
+        world.rooms().add(turn);
+        Hallway.genVertex(world, first, turn);
+        Hallway.genHorizonal(world, turn, upRight);
     }
 }
