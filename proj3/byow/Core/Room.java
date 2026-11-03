@@ -4,7 +4,6 @@ import byow.TileEngine.Tileset;
 import static byow.Core.RandomUtils.*;
 
 import java.util.HashSet;
-import java.util.Random;
 import java.util.Set;
 
 /**
@@ -21,11 +20,6 @@ public class Room {
     private final int _width;
     private final int _height;
 
-    public Room above;
-    public Room below;
-    public Room left;
-    public Room right;
-
     /**
      * The constructor of a Room.
      *
@@ -41,36 +35,6 @@ public class Room {
         _y = y;
         _width = width;
         _height = height;
-    }
-
-    /** Returns the coordinate of center of the room. */
-    public int[] center() {
-        int x = _x + _width / 2;
-        int y = _y + _height / 2;
-        return new int[]{x, y};
-    }
-
-    /**
-     * Returns whether the room is valid (i.e. the room is inside the world
-     * and not joint with the generated rooms).
-     */
-    public boolean isValid(World world) {
-        if (!isInside(world)) {
-            return false;
-        }
-        for (Room room : world.rooms()) {
-            if (this.isJointWith(room)) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /** Returns whether the room is inside the specified world. */
-    public boolean isInside(World world) {
-        return right() < world.width()
-               && up() < world.height()
-               && _x >= 0 && _y >= 0;
     }
 
     /** Returns the y coordinate of up edge of the room. */
@@ -93,11 +57,73 @@ public class Room {
         return _x + _width - 1;
     }
 
+    /**
+     * Returns whether the room is valid (i.e. the room is inside the world
+     * and not joint with the generated rooms).
+     */
+    public boolean isValid(World world) {
+        if (!isInside(world)) {
+            return false;
+        }
+        for (Room room : world.rooms()) {
+            if (this.isJointWith(room)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Returns whether the room is inside the specified world. */
+    private boolean isInside(World world) {
+        return right() < world.width()
+               && up() < world.height()
+               && _x >= 0 && _y >= 0;
+    }
+
     /** Returns whether this room is joint with another room. */
     private boolean isJointWith(Room another) {
-        return (this.up() < another.down() || another.up() < this.down())
-               && (this.left() > another.right()
-                  || this.right() < another.left());
+        return intersectX(another) && intersectY(another);
+    }
+
+    private boolean intersectX(Room another) {
+        return this.left() <= another.right() && this.right() >= another.left();
+    }
+
+    private boolean intersectY(Room another) {
+        return this.down() <= another.up() && this.up() >= another.down();
+    }
+
+    public boolean intersectXInside(Room another) {
+        return this.left() + 1 <= another.right() - 1
+               && this.right() - 1 >= another.left() + 1;
+    }
+
+    public boolean intersectYInside(Room another) {
+        return this.down() + 1 <= another.up() - 1
+               && this.up() - 1 >= another.down() + 1;
+    }
+
+    /** Generates a random room. */
+    public static Room genRoom(World world) {
+        int x = uniform(world.seed(), 0, world.width());
+        int y = uniform(world.seed(), 0, world.height());
+        int width = uniform(world.seed(), MIN_WIDTH, MAX_WIDTH + 1);
+        int height = uniform(world.seed(), MIN_HEIGHT, MAX_HEIGHT + 1);
+        return new Room(x, y, width, height);
+    }
+
+    /** Renders the room in the world. */
+    public void setTiles(World world) {
+        for (int[] coordinate : edgeCoordinates()) {
+            int x = coordinate[0];
+            int y = coordinate[1];
+            world.setTilesSafe(x, y, Tileset.WALL);
+        }
+        for (int[] coordinate : insideTilesCoordinates()) {
+            int x = coordinate[0];
+            int y = coordinate[1];
+            world.setTilesSafe(x, y, Tileset.FLOOR);
+        }
     }
 
     /**
@@ -105,7 +131,7 @@ public class Room {
      *
      * @return A HashSet contains coordinates of edges.
      */
-    public Set<int[]> edgeCoordinates() {
+    private Set<int[]> edgeCoordinates() {
         HashSet<int[]> edgeCoordinates = new HashSet<>();
         for (int i = 0; i < _width; i += 1) {
             int x = _x + i;
@@ -126,7 +152,7 @@ public class Room {
      *
      * @return A HashSet contains the coordinates of tiles inside.
      */
-    public Set<int[]> insideTilesCoordinates() {
+    private Set<int[]> insideTilesCoordinates() {
         HashSet<int[]> insideTilesCoordinates = new HashSet<>();
         for (int i = left() + 1; i < right(); i += 1) {
             for (int j = down() + 1; j < up(); j += 1) {
@@ -136,46 +162,20 @@ public class Room {
         return insideTilesCoordinates;
     }
 
-    /** Renders the room in the world. */
-    public void setTiles(World world) {
-        for (int[] coordinate : edgeCoordinates()) {
-            int x = coordinate[0];
-            int y = coordinate[1];
-            world.tiles()[x][y] = Tileset.WALL;
-        }
-        for (int[] coordinate : insideTilesCoordinates()) {
-            int x = coordinate[0];
-            int y = coordinate[1];
-            world.tiles()[x][y] = Tileset.FLOOR;
-        }
-    }
-
-    /**
-     * Generates a new room at above of this room.
-     *
-     * @param world The specified world.
-     *
-     * @return      The generated room, or null if there is no space in given
-     *              world.
-     */
-    public Room genRoomAtAbove(World world) {
-        if (world.height() - this.up() < MAX_HEIGHT) {
-            return null;
-        }
-
-        int width = uniform(world.seed(), MIN_WIDTH, MAX_WIDTH + 1);
-        int height = uniform(world.seed(), MIN_HEIGHT, MAX_HEIGHT + 1);
-        int dx = uniform(world.seed(), 3 - width, _width - 2);
-        int dy = uniform(world.seed(), _height + Hallway.MIN_LENGTH,
-                      _height + Hallway.MAX_LENGTH);
-        return new Room(_x + dx, _y + dy, width, height);
-    }
-
-    public Room genTurnAbove(World world, Room upRight) {
+    /** Generate a turn for L shape hallway generation. */
+    public static Room genTurn(World world, Room r1, Room r2) {
         int width = 3;
         int height = 3;
-        int dx = uniform(world.seed(), 0, _width - 2);
-        int dy = uniform(world.seed(), 0, upRight._height - 2);
-        return new Room(_x + dx, upRight._y + dy, width, height);
+        Room turn;
+        if (uniform(world.seed(), 2) == 0) {
+            int dx = uniform(world.seed(), 0, r1._width - 2);
+            int dy = uniform(world.seed(), 0, r2._height - 2);
+            turn = new Room(r1._x + dx, r2._y + dy, width, height);
+        } else {
+            int dx = uniform(world.seed(), 0, r2._width - 2);
+            int dy = uniform(world.seed(), 0, r1._height - 2);
+            turn = new Room(r2._x + dx, r1._y + dy, width, height);
+        }
+        return turn;
     }
 }

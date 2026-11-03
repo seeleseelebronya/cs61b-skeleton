@@ -5,15 +5,12 @@ import static byow.Core.RandomUtils.*;
 
 public class Hallway {
     /*
-     *               ·
-     *              #·#
-     *              #·#
+     *      ^        ·
+     *      |       #·#
+     *  direction   #·#
      *              #·#
      *      (x,y) <- ·
      */
-
-    public static final int MIN_LENGTH = 0;
-    public static final int MAX_LENGTH = 6;
 
     private final int _x;
     private final int _y;
@@ -21,10 +18,6 @@ public class Hallway {
     private final Direction _direction;
 
     public Hallway(int x, int y, int length, Direction direction) {
-        if (length < MIN_LENGTH || length > MAX_LENGTH) {
-            throw new IllegalArgumentException();
-        }
-
         _x = x;
         _y = y;
         _length = length;
@@ -38,31 +31,52 @@ public class Hallway {
         int x = _x + dx;
         int y = _y + dy;
         for (int i = 0; i < _length; i += 1) {
-            world.tiles()[x][y] = Tileset.FLOOR;
+            world.setTilesSafe(x, y, Tileset.FLOOR);
             if (dx == 0) {
-                world.tiles()[x - 1][y] = Tileset.WALL;
-                world.tiles()[x + 1][y] = Tileset.WALL;
+                world.setTilesSafe(x - 1, y, Tileset.WALL);
+                world.setTilesSafe(x + 1, y, Tileset.WALL);
             } else {
-                world.tiles()[x][y - 1] = Tileset.WALL;
-                world.tiles()[x][y + 1] = Tileset.WALL;
+                world.setTilesSafe(x, y - 1, Tileset.WALL);
+                world.setTilesSafe(x, y + 1, Tileset.WALL);
             }
             x += dx;
             y += dy;
         }
 
-        world.tiles()[_x][_y] = Tileset.FLOOR;
+        world.setTilesSafe(_x, _y, Tileset.FLOOR);
         int d = _length + 1;
-        world.tiles()[_x + d * dx][_y + d * dy] = Tileset.FLOOR;
+        world.setTilesSafe(_x + d * dx, _y + d * dy, Tileset.FLOOR);
     }
 
-    /**
-     * Generates a vertex hallway to connect two rooms (down and up).
-     *
-     * @param world     The target world.
-     * @param down      The room at below.
-     * @param up        The room at above.
-     */
-    public static void genVertex(World world, Room down, Room up) {
+    /** Connects two given rooms with hallway. */
+    public static void connect(World world, Room r1, Room r2) {
+        if (r1.intersectXInside(r2)) {
+            genVertex(world, r1, r2);
+            return;
+        }
+
+        if (r1.intersectYInside(r2)) {
+            genHorizonal(world, r1, r2);
+            return;
+        }
+
+        Room turn = Room.genTurn(world, r1, r2);
+        world.rooms().add(turn);
+        connect(world, turn, r1);
+        connect(world, turn, r2);
+    }
+
+    /** Generates a vertex hallway to connect two rooms */
+    private static void genVertex(World world, Room r1, Room r2) {
+        Room down, up;
+        if (r1.down() < r2.down()) {
+            down = r1;
+            up = r2;
+        } else {
+            down = r2;
+            up = r1;
+        }
+
         int length = up.down() - down.up() - 1;
         int left = Math.max(down.left(), up.left());
         int right = Math.min(down.right(), up.right());
@@ -76,7 +90,17 @@ public class Hallway {
         world.hallways().add(new Hallway(x, y, length, Direction.UP));
     }
 
-    public static void genHorizonal(World world, Room left, Room right) {
+    /** Generates a horizonal hallway to connect two rooms */
+    private static void genHorizonal(World world, Room r1, Room r2) {
+        Room left, right;
+        if (r1.left() < r2.left()) {
+            left = r1;
+            right = r2;
+        } else {
+            left = r2;
+            right =r1;
+        }
+
         int length = right.left() - left.right() - 1;
         int down = Math.max(left.down(), right.down());
         int up = Math.min(left.up(), right.up());

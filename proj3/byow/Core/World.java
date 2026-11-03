@@ -16,8 +16,8 @@ import static byow.Core.RandomUtils.*;
  * will lose.
  */
 public class World {
-    private static final int MIN_ROOMS = 5;
-    private static final int MAX_ROOMS = 8;
+    private static final int MIN_ROOMS = 10;
+    private static final int MAX_ROOMS = 20;
 
     private TETile[][] _tiles;
     private final int _width;
@@ -51,16 +51,23 @@ public class World {
         return _height;
     }
 
-    /** Returns the tiles in the world. */
-    public TETile[][] tiles() {
-        return _tiles;
+    /**
+     * Sets the type of specified tile, or do nothing if the current type is
+     * FLOOR (this is used for hallways intersected with rooms).
+     */
+    public void setTilesSafe(int x, int y, TETile tileType) {
+        if (_tiles[x][y] == Tileset.FLOOR) {
+            return;
+        }
+        _tiles[x][y] = tileType;
     }
 
-    /** Returns the rooms generated in the world. */
+    /** Returns the reference of rooms in the world. */
     public Set<Room> rooms() {
         return _rooms;
     }
 
+    /** Returns the reference of hallways of the world. */
     public Set<Hallway> hallways() {
         return _hallways;
     }
@@ -68,31 +75,6 @@ public class World {
     /** Returns the seed of the world. */
     public Random seed() {
         return _seed;
-    }
-
-    /** Generates a new room in the empty world. */
-    public Room genFirstRoom() {
-        // TODO: refactor to random generation at center.
-        Room first = new Room(0, 0, 5, 5);
-        _rooms.add(first);
-        return first;
-    }
-
-    /** Generates new rooms and hallways (minimum version). */
-    public void genRooms() {
-        Room current = genFirstRoom();
-        while (true) {
-            Room newRoom = current.genRoomAtAbove(this);
-            if (newRoom == null) {
-                break;
-            }
-            if (!newRoom.isValid(this)) {
-                continue;
-            }
-            _rooms.add(newRoom);
-            Hallway.genVertex(this, current, newRoom);
-            current = newRoom;
-        }
     }
 
     /** Render the world. */
@@ -122,31 +104,35 @@ public class World {
         ter.initialize(WIDTH, HEIGHT);
 
         World world = new World(WIDTH, HEIGHT,99);
-        genUprightTest(world);
+
+        world.generateRooms();
 
         world.render(ter);
     }
 
-    private static void genAbove() {
-        final int WIDTH = 80;
-        final int HEIGHT = 45;
+    /**
+     * Generates Rooms and connect the rooms with generated hallways.
+     *
+     * source:
+     * <a href="https://mcrogueface.github.io/tutorial/part_03_dungeon_generation">...</a>
+     */
+    private void generateRooms() {
+        final int MAX_TRY = 100;
 
-        TERenderer ter = new TERenderer();
-        ter.initialize(WIDTH, HEIGHT);
-
-        World world = new World(WIDTH, HEIGHT,99);
-        world.genRooms();
-
-        world.render(ter);
-    }
-
-    public static void genUprightTest(World world) {
-        Room first = world.genFirstRoom();
-        Room upRight = new Room(6, 6, 5, 5);
-        world.rooms().add(upRight);
-        Room turn = first.genTurnAbove(world, upRight);
-        world.rooms().add(turn);
-        Hallway.genVertex(world, first, turn);
-        Hallway.genHorizonal(world, turn, upRight);
+        int roomsCount = uniform(_seed, MIN_ROOMS, MAX_ROOMS);
+        for (int i = 0; i < roomsCount; i += 1) {
+            Room current = null;
+            for (int j = 0; j < MAX_TRY; j += 1) {
+                Room r = Room.genRoom(this);
+                if (!r.isValid(this)) {
+                    continue;
+                }
+                _rooms.add(r);
+                if (current != null) {
+                    Hallway.connect(this, r, current);
+                }
+                current = r;
+            }
+        }
     }
 }
