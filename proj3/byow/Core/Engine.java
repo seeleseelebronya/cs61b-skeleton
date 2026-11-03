@@ -45,8 +45,17 @@ public class Engine {
         //
         // See proj3.byow.InputDemo for a demo of how you can make a nice clean interface
         // that works for many different input types.
-
-        TETile[][] finalWorldFrame = null;
-        return finalWorldFrame;
+        input = input.toUpperCase();
+        if (input.charAt(0) == 'N') {
+            int atSymbolIndex = input.indexOf('S');
+            if (atSymbolIndex != -1) {
+                String seedStr = input.substring(1, atSymbolIndex);
+                int seed = Integer.parseInt(seedStr);
+                World world = new World(WIDTH, HEIGHT, seed);
+                world.generate();
+                return world.tiles();
+            }
+        }
+        return null;
     }
 }
