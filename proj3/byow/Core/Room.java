@@ -117,12 +117,12 @@ public class Room {
         for (int[] coordinate : edgeCoordinates()) {
             int x = coordinate[0];
             int y = coordinate[1];
-            world.setTilesSafe(x, y, Tileset.WALL);
+            world.setTileSafe(x, y, Tileset.WALL);
         }
         for (int[] coordinate : insideTilesCoordinates()) {
             int x = coordinate[0];
             int y = coordinate[1];
-            world.setTilesSafe(x, y, Tileset.FLOOR);
+            world.setTileSafe(x, y, Tileset.FLOOR);
         }
     }
 

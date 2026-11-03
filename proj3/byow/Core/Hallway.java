@@ -31,21 +31,21 @@ public class Hallway {
         int x = _x + dx;
         int y = _y + dy;
         for (int i = 0; i < _length; i += 1) {
-            world.setTilesSafe(x, y, Tileset.FLOOR);
+            world.setTileSafe(x, y, Tileset.FLOOR);
             if (dx == 0) {
-                world.setTilesSafe(x - 1, y, Tileset.WALL);
-                world.setTilesSafe(x + 1, y, Tileset.WALL);
+                world.setTileSafe(x - 1, y, Tileset.WALL);
+                world.setTileSafe(x + 1, y, Tileset.WALL);
             } else {
-                world.setTilesSafe(x, y - 1, Tileset.WALL);
-                world.setTilesSafe(x, y + 1, Tileset.WALL);
+                world.setTileSafe(x, y - 1, Tileset.WALL);
+                world.setTileSafe(x, y + 1, Tileset.WALL);
             }
             x += dx;
             y += dy;
         }
 
-        world.setTilesSafe(_x, _y, Tileset.FLOOR);
+        world.setTileSafe(_x, _y, Tileset.FLOOR);
         int d = _length + 1;
-        world.setTilesSafe(_x + d * dx, _y + d * dy, Tileset.FLOOR);
+        world.setTileSafe(_x + d * dx, _y + d * dy, Tileset.FLOOR);
     }
 
     /** Connects two given rooms with hallway. */

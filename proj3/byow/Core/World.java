@@ -60,7 +60,7 @@ public class World {
      * Sets the type of specified tile, or do nothing if the current type is
      * FLOOR (this is used for hallways intersected with rooms).
      */
-    public void setTilesSafe(int x, int y, TETile tileType) {
+    public void setTileSafe(int x, int y, TETile tileType) {
         if (_tiles[x][y] == Tileset.FLOOR) {
             return;
         }
