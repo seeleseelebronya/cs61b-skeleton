@@ -32,7 +32,7 @@ public class World {
      * @param width     The width of the world.
      * @param height    The height of the world.
      */
-    public World(int width, int height, int seed) {
+    public World(int width, int height, long seed) {
         _width = width;
         _height = height;
         _seed = new Random(seed);

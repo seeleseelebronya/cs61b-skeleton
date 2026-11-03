@@ -50,7 +50,7 @@ public class Engine {
             int atSymbolIndex = input.indexOf('S');
             if (atSymbolIndex != -1) {
                 String seedStr = input.substring(1, atSymbolIndex);
-                int seed = Integer.parseInt(seedStr);
+                long seed = Long.parseLong(seedStr);
                 World world = new World(WIDTH, HEIGHT, seed);
                 world.generate();
                 return world.tiles();
