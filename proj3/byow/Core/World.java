@@ -110,7 +110,7 @@ public class World {
 
         World world = new World(WIDTH, HEIGHT,99);
 
-        world.generateRooms();
+        world.generate();
 
         world.render(ter);
     }
@@ -121,7 +121,7 @@ public class World {
      * source:
      * <a href="https://mcrogueface.github.io/tutorial/part_03_dungeon_generation">...</a>
      */
-    private void generateRooms() {
+    public void generate() {
         final int MAX_TRY = 100;
 
         int roomsCount = uniform(_seed, MIN_ROOMS, MAX_ROOMS);
