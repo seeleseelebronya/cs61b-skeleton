@@ -82,8 +82,8 @@ public class World {
         return _seed;
     }
 
-    /** Render the world. */
-    public void render(TERenderer ter) {
+    /** Set the tiles of rooms and hallways in the world. */
+    public void setTiles() {
         for (int x = 0; x < _width; x += 1) {
             for (int y = 0; y < _height; y += 1) {
                 _tiles[x][y] = Tileset.NOTHING;
@@ -97,7 +97,10 @@ public class World {
         for (Hallway hallway : _hallways) {
             hallway.setTiles(this);
         }
+    }
 
+    /** Render the world. */
+    public void render(TERenderer ter) {
         ter.renderFrame(this._tiles);
     }
 
@@ -139,5 +142,7 @@ public class World {
                 current = r;
             }
         }
+
+        setTiles();
     }
 }
