@@ -52,7 +52,6 @@ public class Engine {
                 String seedStr = input.substring(1, atSymbolIndex);
                 long seed = Long.parseLong(seedStr);
                 World world = new World(WIDTH, HEIGHT, seed);
-                ter.initialize(WIDTH, HEIGHT);
                 world.generate();
                 return world.tiles();
             }

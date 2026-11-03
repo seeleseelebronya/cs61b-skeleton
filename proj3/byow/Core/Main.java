@@ -2,6 +2,9 @@ package byow.Core;
 
 import byow.TileEngine.TETile;
 
+import static byow.Core.Engine.HEIGHT;
+import static byow.Core.Engine.WIDTH;
+
 /** This is the main entry point for the program. This class simply parses
  *  the command line inputs, and lets the byow.Core.Engine class take over
  *  in either keyboard or input string mode.
@@ -15,6 +18,7 @@ public class Main {
             Engine engine = new Engine();
             TETile[][] world = engine.interactWithInputString(args[1]);
             System.out.println(engine.toString());
+            engine.ter.initialize(WIDTH, HEIGHT);
             engine.ter.renderFrame(world);
         // DO NOT CHANGE THESE LINES YET ;)
         } else if (args.length == 2 && args[0].equals("-p")) { System.out.println("Coming soon."); } 
