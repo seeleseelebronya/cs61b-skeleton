@@ -51,6 +51,11 @@ public class World {
         return _height;
     }
 
+    /** Returns the reference of the tiles of world. */
+    public TETile[][] tiles() {
+        return _tiles;
+    }
+
     /**
      * Sets the type of specified tile, or do nothing if the current type is
      * FLOOR (this is used for hallways intersected with rooms).
