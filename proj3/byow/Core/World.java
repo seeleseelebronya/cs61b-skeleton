@@ -128,8 +128,8 @@ public class World {
         final int MAX_TRY = 100;
 
         int roomsCount = uniform(_seed, MIN_ROOMS, MAX_ROOMS);
+        Room current = null;
         for (int i = 0; i < roomsCount; i += 1) {
-            Room current = null;
             for (int j = 0; j < MAX_TRY; j += 1) {
                 Room r = Room.genRoom(this);
                 if (!r.isValid(this)) {
