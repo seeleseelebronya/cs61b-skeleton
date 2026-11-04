@@ -57,8 +57,12 @@ public class MemoryGame {
     }
 
     public String generateRandomString(int n) {
-        //TODO: Generate random string of letters of length n
-        return null;
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < n; i += 1) {
+            int randIndex = rand.nextInt(CHARACTERS.length);
+            sb.append(CHARACTERS[randIndex]);
+        }
+        return sb.toString();
     }
 
     public void drawFrame(String s) {
