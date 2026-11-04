@@ -140,6 +140,7 @@ public class World {
                     Hallway.connect(this, r, current);
                 }
                 current = r;
+                break;
             }
         }
 
