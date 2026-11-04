@@ -1,6 +1,5 @@
 package byow.lab13;
 
-import byow.Core.RandomUtils;
 import edu.princeton.cs.introcs.StdDraw;
 
 import java.awt.Color;
@@ -27,6 +26,8 @@ public class MemoryGame {
     private static final String[] ENCOURAGEMENT = {"You can do this!", "I believe in you!",
                                                    "You got this!", "You're a star!", "Go Bears!",
                                                    "Too easy for you!", "Wow, so impressive!"};
+    private static final Font centerFont = new Font("Monaco", Font.BOLD, 30);
+    private static final Font infoFont = new Font("Monaco", Font.BOLD, 20);
 
     public static void main(String[] args) {
         if (args.length < 1) {
@@ -46,14 +47,12 @@ public class MemoryGame {
         this.width = width;
         this.height = height;
         StdDraw.setCanvasSize(this.width * 16, this.height * 16);
-        Font font = new Font("Monaco", Font.BOLD, 30);
-        StdDraw.setFont(font);
+        StdDraw.setPenColor(Color.WHITE);
         StdDraw.setXscale(0, this.width);
         StdDraw.setYscale(0, this.height);
         StdDraw.clear(Color.BLACK);
         StdDraw.enableDoubleBuffering();
-
-        //TODO: Initialize random number generator
+        rand = new Random(seed);
     }
 
     public String generateRandomString(int n) {
@@ -66,23 +65,88 @@ public class MemoryGame {
     }
 
     public void drawFrame(String s) {
-        //TODO: Take the string and display it in the center of the screen
-        //TODO: If game is not over, display relevant game information at the top of the screen
+        StdDraw.clear(Color.BLACK);
+        drawCenter(s);
+        if (!gameOver) {
+            drawInfo();
+        }
+        StdDraw.show();
+    }
+
+    private void drawInfo() {
+        String condition;
+        if (playerTurn) {
+            condition = "Type!";
+        } else {
+            condition = "Watch!";
+        }
+        StdDraw.setFont(infoFont);
+        StdDraw.textLeft(0, this.height - 1, "Round: " + round);
+        StdDraw.text(this.width / 2.0, this.height - 1, condition);
+        StdDraw.textRight(this.width, this.height - 1, randEncouragement());
+        StdDraw.line(0, this.height - 2, this.width, this.height - 2);
+    }
+
+    private String randEncouragement() {
+        int randIndex = rand.nextInt(ENCOURAGEMENT.length);
+        return ENCOURAGEMENT[randIndex];
+    }
+
+    private void drawCenter(String s) {
+        StdDraw.setFont(centerFont);
+        StdDraw.text(this.width / 2.0, this.height / 2.0, s);
     }
 
     public void flashSequence(String letters) {
-        //TODO: Display each character in letters, making sure to blank the screen between letters
+        for (int i = 0; i < letters.length(); i += 1) {
+            drawFrame(Character.toString(letters.charAt(i)));
+            sleep(1000);
+            drawFrame("");
+            sleep(500);
+        }
+    }
+
+    private void sleep(int milliseconds) {
+        try {
+            Thread.sleep(milliseconds);
+        } catch (InterruptedException e) {
+            System.exit(0);
+        }
     }
 
     public String solicitNCharsInput(int n) {
-        //TODO: Read n letters of player input
-        return null;
+        while (StdDraw.hasNextKeyTyped()) {
+            StdDraw.nextKeyTyped();
+        }
+
+        String s = "";
+        while(s.length() < n) {
+            if (StdDraw.hasNextKeyTyped()) {
+                s += StdDraw.nextKeyTyped();
+                drawFrame(s);
+            }
+        }
+        return s;
     }
 
     public void startGame() {
-        //TODO: Set any relevant variables before the game starts
+        round = 1;
+        gameOver = false;
+        playerTurn = false;
 
-        //TODO: Establish Engine loop
+        while (true) {
+            drawFrame("Round " + round);
+            sleep(1000);
+            String key = generateRandomString(round);
+            flashSequence(key);
+            playerTurn = true;
+            String answer = solicitNCharsInput(round);
+            if (!answer.equals(key)) {
+                drawFrame("Game Over! You made it to round: " + round);
+                break;
+            }
+
+            round += 1;
+        }
     }
-
 }
