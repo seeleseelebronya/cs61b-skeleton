@@ -8,11 +8,11 @@ public class User {
     private int _y;
     private TETile _covered;
 
+    /** Put the user on the world at position x, y. */
     public User(TETile[][] world, int x, int y) {
         _x = x;
         _y = y;
-        _covered = world[x][y];
-        world[x][y] = Tileset.AVATAR;
+        this.cover(world);
     }
 
     /** Cover the tile in world and record it. */
