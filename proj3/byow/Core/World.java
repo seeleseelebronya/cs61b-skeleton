@@ -4,7 +4,6 @@ import java.util.HashSet;
 import java.util.Random;
 import java.util.Set;
 
-import byow.TileEngine.TERenderer;
 import byow.TileEngine.TETile;
 import byow.TileEngine.Tileset;
 
@@ -97,25 +96,6 @@ public class World {
         for (Hallway hallway : _hallways) {
             hallway.setTiles(this);
         }
-    }
-
-    /** Render the world. */
-    public void render(TERenderer ter) {
-        ter.renderFrame(this._tiles);
-    }
-
-    public static void main(String[] args) {
-        final int WIDTH = 80;
-        final int HEIGHT = 45;
-
-        TERenderer ter = new TERenderer();
-        ter.initialize(WIDTH, HEIGHT);
-
-        World world = new World(WIDTH, HEIGHT,99);
-
-        world.generate();
-
-        world.render(ter);
     }
 
     /**
