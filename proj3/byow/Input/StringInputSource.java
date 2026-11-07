@@ -9,6 +9,10 @@ public class StringInputSource implements InputSource {
         _index = 0;
     }
 
+    public int currentIndex() {
+        return _index;
+    }
+
     @Override
     public char getNextKey() {
         int index = _index;
