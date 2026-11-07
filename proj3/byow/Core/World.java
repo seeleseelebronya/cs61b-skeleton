@@ -82,7 +82,7 @@ public class World {
     }
 
     /** Set the tiles of rooms and hallways in the world. */
-    public void setTiles() {
+    private void setTiles() {
         for (int x = 0; x < _width; x += 1) {
             for (int y = 0; y < _height; y += 1) {
                 _tiles[x][y] = Tileset.NOTHING;
