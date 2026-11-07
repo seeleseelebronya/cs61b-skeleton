@@ -20,6 +20,10 @@ public class Main {
             System.out.println(engine.toString());
             engine.ter.initialize(WIDTH, HEIGHT);
             engine.ter.renderFrame(world);
+            while (true) {
+                engine.interactWithKeyboard();
+                engine.ter.renderFrame(world);
+            }
         // DO NOT CHANGE THESE LINES YET ;)
         } else if (args.length == 2 && args[0].equals("-p")) { System.out.println("Coming soon."); } 
         // DO NOT CHANGE THESE LINES YET ;)

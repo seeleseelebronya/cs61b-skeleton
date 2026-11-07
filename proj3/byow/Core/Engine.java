@@ -1,5 +1,6 @@
 package byow.Core;
 
+import byow.Input.KeyboardInputSource;
 import byow.Input.StringInputSource;
 import byow.TileEngine.TERenderer;
 import byow.TileEngine.TETile;
@@ -18,6 +19,11 @@ public class Engine {
      * including inputs from the main menu.
      */
     public void interactWithKeyboard() {
+        KeyboardInputSource inputSource = new KeyboardInputSource();
+        char key = inputSource.getNextKey();
+        if (key != 'N') {
+            interactWithInputString(Character.toString(key));
+        }
     }
 
     /**
@@ -58,6 +64,18 @@ public class Engine {
                         throw new IllegalArgumentException("'N' should be the first char of input string");
                     }
                     world = genWorldAndUser(getSeed(inputSource));
+                    break;
+                case 'W':
+                    user.move(world, Direction.UP);
+                    break;
+                case 'A':
+                    user.move(world, Direction.LEFT);
+                    break;
+                case 'S':
+                    user.move(world, Direction.DOWN);
+                    break;
+                case 'D':
+                    user.move(world, Direction.RIGHT);
                     break;
                 default:
                     break;
