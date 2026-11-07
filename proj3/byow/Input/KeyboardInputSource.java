@@ -1,6 +1,6 @@
 package byow.Input;
 
-import edu.princeton.cs.algs4.StdDraw;
+import edu.princeton.cs.introcs.StdDraw;
 
 public class KeyboardInputSource implements InputSource {
     @Override
