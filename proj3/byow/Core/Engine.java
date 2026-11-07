@@ -9,6 +9,8 @@ public class Engine {
     public static final int WIDTH = 80;
     public static final int HEIGHT = 30;
 
+    private User user;
+
     /**
      * Method used for exploring a fresh world. This method should handle all inputs,
      * including inputs from the main menu.
@@ -51,11 +53,25 @@ public class Engine {
             if (atSymbolIndex != -1) {
                 String seedStr = input.substring(1, atSymbolIndex);
                 long seed = Long.parseLong(seedStr);
-                World world = new World(WIDTH, HEIGHT, seed);
-                world.generate();
-                return world.tiles();
+                return genWorldAndUser(seed);
             }
         }
         return null;
+    }
+
+    /** Generate the world and user. */
+    private TETile[][] genWorldAndUser(long seed) {
+        World world = new World(WIDTH, HEIGHT, seed);
+        world.generate();
+        genUser(world);
+        return world.tiles();
+    }
+
+    /** Generate a user in the world. */
+    private void genUser(World world) {
+        int[] center = world.rooms().iterator().next().center();
+        int centerX = center[0];
+        int centerY = center[1];
+        user = new User(world.tiles(), centerX, centerY);
     }
 }
