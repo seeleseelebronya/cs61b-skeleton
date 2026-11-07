@@ -1,5 +1,6 @@
 package byow.Core;
 
+import byow.Input.StringInputSource;
 import byow.TileEngine.TERenderer;
 import byow.TileEngine.TETile;
 
@@ -9,6 +10,7 @@ public class Engine {
     public static final int WIDTH = 80;
     public static final int HEIGHT = 30;
 
+    private TETile[][] world;
     private User user;
 
     /**
@@ -48,15 +50,34 @@ public class Engine {
         // See proj3.byow.InputDemo for a demo of how you can make a nice clean interface
         // that works for many different input types.
         input = input.toUpperCase();
-        if (input.charAt(0) == 'N') {
-            int atSymbolIndex = input.indexOf('S');
-            if (atSymbolIndex != -1) {
-                String seedStr = input.substring(1, atSymbolIndex);
-                long seed = Long.parseLong(seedStr);
-                return genWorldAndUser(seed);
+        StringInputSource inputSource = new StringInputSource(input);
+        while (inputSource.possibleNextInput()) {
+            switch (inputSource.getNextKey()) {
+                case 'N':
+                    if (inputSource.currentIndex() != 1) {
+                        throw new IllegalArgumentException("'N' should be the first char of input string");
+                    }
+                    world = genWorldAndUser(getSeed(inputSource));
+                    break;
+                default:
+                    break;
             }
         }
-        return null;
+        return world;
+    }
+
+    /** Get the seed between 'N' and 'S'. */
+    private long getSeed(StringInputSource inputSource) {
+        StringBuilder sb = new StringBuilder();
+        while (inputSource.possibleNextInput()) {
+            char nextKey = inputSource.getNextKey();
+            if (nextKey == 'S') {
+                break;
+            }
+
+            sb.append(nextKey);
+        }
+        return Long.parseLong(sb.toString());
     }
 
     /** Generate the world and user. */
