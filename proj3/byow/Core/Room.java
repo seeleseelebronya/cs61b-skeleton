@@ -57,6 +57,13 @@ public class Room {
         return _x + _width - 1;
     }
 
+    /** Returns the coordinate of the center of the room. */
+    public int[] center() {
+        int x = (left() + right()) / 2;
+        int y = (up() + down()) / 2;
+        return new int[]{x, y};
+    }
+
     /**
      * Returns whether the room is valid (i.e. the room is inside the world
      * and not joint with the generated rooms).
