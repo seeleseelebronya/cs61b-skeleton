@@ -98,7 +98,7 @@ public class Hallway {
             right = r2;
         } else {
             left = r2;
-            right =r1;
+            right = r1;
         }
 
         int length = right.left() - left.right() - 1;

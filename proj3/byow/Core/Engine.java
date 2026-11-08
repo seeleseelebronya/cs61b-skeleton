@@ -8,14 +8,13 @@ import byow.TileEngine.TETile;
 import java.io.IOException;
 
 public class Engine {
-    TERenderer ter = new TERenderer();
-    /* Feel free to change the width and height. */
     public static final int WIDTH = 80;
     public static final int HEIGHT = 30;
 
-    private TETile[][] world;
+    private TETile[][] worldTiles;
     private User user;
 
+    TERenderer ter = new TERenderer();
     /** The input string to create world and move, e.g. "N123SWASD". */
     private StringBuilder worldAndMovements = new StringBuilder();
 
@@ -60,13 +59,6 @@ public class Engine {
      * @return the 2D TETile[][] representing the state of the world
      */
     public TETile[][] interactWithInputString(String input) {
-        // TODO: Fill out this method so that it run the engine using the input
-        // passed in as an argument, and return a 2D tile representation of the
-        // world that would have been drawn if the same inputs had been given
-        // to interactWithKeyboard().
-        //
-        // See proj3.byow.InputDemo for a demo of how you can make a nice clean interface
-        // that works for many different input types.
         input = input.toUpperCase();
         StringInputSource inputSource = new StringInputSource(input);
         while (inputSource.possibleNextInput()) {
@@ -77,24 +69,24 @@ public class Engine {
                                 "'N' should be the first char of input string");
                     }
                     long seed = getSeed(inputSource);
-                    world = genWorldAndUser(seed);
+                    worldTiles = genWorldAndUser(seed);
                     worldAndMovements.append('N').append(seed).append('S');
                     break;
                 }
                 case 'W':
-                    user.move(world, Direction.UP);
+                    user.move(worldTiles, Direction.UP);
                     worldAndMovements.append('W');
                     break;
                 case 'A':
-                    user.move(world, Direction.LEFT);
+                    user.move(worldTiles, Direction.LEFT);
                     worldAndMovements.append('A');
                     break;
                 case 'S':
-                    user.move(world, Direction.DOWN);
+                    user.move(worldTiles, Direction.DOWN);
                     worldAndMovements.append('S');
                     break;
                 case 'D':
-                    user.move(world, Direction.RIGHT);
+                    user.move(worldTiles, Direction.RIGHT);
                     worldAndMovements.append('D');
                     break;
                 case 'L':
@@ -107,7 +99,7 @@ public class Engine {
                     break;
             }
         }
-        return world;
+        return worldTiles;
     }
 
     /** Get the seed between 'N' and 'S'. */

@@ -105,12 +105,12 @@ public class World {
      * <a href="https://mcrogueface.github.io/tutorial/part_03_dungeon_generation">...</a>
      */
     public void generate() {
-        final int MAX_TRY = 100;
+        final int maxTry = 100;
 
         int roomsCount = uniform(_seed, MIN_ROOMS, MAX_ROOMS);
         Room current = null;
         for (int i = 0; i < roomsCount; i += 1) {
-            for (int j = 0; j < MAX_TRY; j += 1) {
+            for (int j = 0; j < maxTry; j += 1) {
                 Room r = Room.genRoom(this);
                 if (!r.isValid(this)) {
                     continue;
