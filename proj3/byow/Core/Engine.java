@@ -12,9 +12,10 @@ public class Engine {
     public static final int HEIGHT = 30;
 
     private TETile[][] world;
-    private long seed;
     private User user;
-    private StringBuilder movements;
+
+    /** The input string to create world and move, e.g. "N123SWASD". */
+    private StringBuilder worldAndMovements = new StringBuilder();
 
     /**
      * Method used for exploring a fresh world. This method should handle all inputs,
@@ -61,33 +62,37 @@ public class Engine {
         StringInputSource inputSource = new StringInputSource(input);
         while (inputSource.possibleNextInput()) {
             switch (inputSource.getNextKey()) {
-                case 'N':
+                case 'N': {
                     if (inputSource.currentIndex() != 1) {
-                        throw new IllegalArgumentException("'N' should be the first char of input string");
+                        throw new IllegalArgumentException(
+                                "'N' should be the first char of input string");
                     }
-                    seed = getSeed(inputSource);
+                    long seed = getSeed(inputSource);
                     world = genWorldAndUser(seed);
+                    worldAndMovements.append('N').append(seed).append('S');
                     break;
+                }
                 case 'W':
                     user.move(world, Direction.UP);
-                    movements.append('W');
+                    worldAndMovements.append('W');
                     break;
                 case 'A':
                     user.move(world, Direction.LEFT);
-                    movements.append('A');
+                    worldAndMovements.append('A');
                     break;
                 case 'S':
                     user.move(world, Direction.DOWN);
-                    movements.append('S');
+                    worldAndMovements.append('S');
                     break;
                 case 'D':
                     user.move(world, Direction.RIGHT);
-                    movements.append('D');
+                    worldAndMovements.append('D');
                     break;
                 default:
                     break;
             }
         }
+        System.out.println(worldAndMovements.toString());
         return world;
     }
 
