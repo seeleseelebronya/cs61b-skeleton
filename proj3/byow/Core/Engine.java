@@ -26,8 +26,15 @@ public class Engine {
      */
     public void interactWithKeyboard() {
         KeyboardInputSource inputSource = new KeyboardInputSource();
-        char key = inputSource.getNextKey();
-        if (key != 'n' && key != 'N') {
+        char key = Character.toUpperCase(inputSource.getNextKey());
+        if (key == ':') {
+            char next = Character.toUpperCase(inputSource.getNextKey());
+            if (next == 'Q') {
+                interactWithInputString(":Q");
+            } else {
+                System.out.printf("Invalid command ':%c'.", next);
+            }
+        } else if (key != 'N') {
             interactWithInputString(Character.toString(key));
         }
     }
