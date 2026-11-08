@@ -1,6 +1,7 @@
 package byow.Core;
 
 import byow.TileEngine.TETile;
+import edu.princeton.cs.introcs.StdDraw;
 
 import static byow.Core.Engine.HEIGHT;
 import static byow.Core.Engine.WIDTH;
@@ -18,11 +19,15 @@ public class Main {
             Engine engine = new Engine();
             TETile[][] world = engine.interactWithInputString(args[1]);
             System.out.println(engine.toString());
-            engine.ter.initialize(WIDTH, HEIGHT);
-            engine.ter.renderFrame(world);
+            engine.ui.initialize(WIDTH, HEIGHT);
+            engine.ui.renderFrame(world);
             while (!engine.shouldExit()) {
-                engine.interactWithKeyboard();
-                engine.ter.renderFrame(world);
+                if (StdDraw.hasNextKeyTyped()) {
+                    engine.interactWithKeyboard();
+                }
+
+                engine.ui.renderFrame(world);
+                StdDraw.pause(33);
             }
         // DO NOT CHANGE THESE LINES YET ;)
         } else if (args.length == 2 && args[0].equals("-p")) { System.out.println("Coming soon."); } 
