@@ -2,8 +2,8 @@ package byow.Core;
 
 import byow.Input.KeyboardInputSource;
 import byow.Input.StringInputSource;
-import byow.TileEngine.TERenderer;
 import byow.TileEngine.TETile;
+import byow.TileEngine.UserInterface;
 
 import java.io.IOException;
 
@@ -14,7 +14,7 @@ public class Engine {
     private TETile[][] worldTiles;
     private User user;
 
-    TERenderer ter = new TERenderer();
+    UserInterface ui = new UserInterface();
     /** The input string to create world and move, e.g. "N123SWASD". */
     private StringBuilder worldAndMovements = new StringBuilder();
 
