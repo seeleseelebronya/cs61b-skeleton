@@ -5,6 +5,8 @@ import byow.Input.StringInputSource;
 import byow.TileEngine.TERenderer;
 import byow.TileEngine.TETile;
 
+import java.io.IOException;
+
 public class Engine {
     TERenderer ter = new TERenderer();
     /* Feel free to change the width and height. */
@@ -88,6 +90,12 @@ public class Engine {
                     user.move(world, Direction.RIGHT);
                     worldAndMovements.append('D');
                     break;
+                case 'L':
+                    tryLoadGame(inputSource);
+                    break;
+                case ':':
+                    trySaveGame(inputSource);
+                    break;
                 default:
                     break;
             }
@@ -124,5 +132,38 @@ public class Engine {
         int centerX = center[0];
         int centerY = center[1];
         user = new User(world.tiles(), centerX, centerY);
+    }
+
+    private void tryLoadGame(StringInputSource inputSource) {
+        if (inputSource.currentIndex() != 1) {
+            throw new IllegalArgumentException(
+                    "'L' should be the first char of input string");
+        }
+
+        try {
+            interactWithInputString(Persistence.load());
+        } catch (IOException e) {
+            System.out.println("No game saved yet.");
+        }
+    }
+
+    private void trySaveGame(StringInputSource inputSource) {
+        if (!inputSource.possibleNextInput()) {
+            throw new IllegalArgumentException(
+                    "Invalid operation ':'.");
+        }
+
+        char key = inputSource.getNextKey();
+        if (Character.toUpperCase(key) != 'Q') {
+            throw new IllegalArgumentException(
+                    "Invalid operation ':" + key + "'.");
+        }
+
+        try {
+            Persistence.save(worldAndMovements.toString());
+        } catch (IOException e) {
+            System.out.println("Fail to save game.");
+        }
+        System.exit(0);
     }
 }
