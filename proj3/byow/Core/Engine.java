@@ -19,6 +19,8 @@ public class Engine {
     /** The input string to create world and move, e.g. "N123SWASD". */
     private StringBuilder worldAndMovements = new StringBuilder();
 
+    private boolean exit = false;
+
     /**
      * Method used for exploring a fresh world. This method should handle all inputs,
      * including inputs from the main menu.
@@ -29,6 +31,11 @@ public class Engine {
         if (key != 'n' && key != 'N') {
             interactWithInputString(Character.toString(key));
         }
+    }
+
+    /** Returns whether the game should exit. */
+    public boolean shouldExit() {
+        return exit;
     }
 
     /**
@@ -163,6 +170,6 @@ public class Engine {
         } catch (IOException e) {
             System.out.println("Fail to save game.");
         }
-        System.exit(0);
+        exit = true;
     }
 }

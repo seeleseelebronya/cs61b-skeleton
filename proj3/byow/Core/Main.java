@@ -20,7 +20,7 @@ public class Main {
             System.out.println(engine.toString());
             engine.ter.initialize(WIDTH, HEIGHT);
             engine.ter.renderFrame(world);
-            while (true) {
+            while (!engine.shouldExit()) {
                 engine.interactWithKeyboard();
                 engine.ter.renderFrame(world);
             }
@@ -31,5 +31,6 @@ public class Main {
             Engine engine = new Engine();
             engine.interactWithKeyboard();
         }
+        System.exit(0);
     }
 }
