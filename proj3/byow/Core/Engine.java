@@ -22,7 +22,7 @@ public class Engine {
     public void interactWithKeyboard() {
         KeyboardInputSource inputSource = new KeyboardInputSource();
         char key = inputSource.getNextKey();
-        if (key != 'N') {
+        if (key != 'n' && key != 'N') {
             interactWithInputString(Character.toString(key));
         }
     }
