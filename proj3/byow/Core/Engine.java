@@ -14,6 +14,7 @@ public class Engine {
     private TETile[][] world;
     private long seed;
     private User user;
+    private StringBuilder movements;
 
     /**
      * Method used for exploring a fresh world. This method should handle all inputs,
@@ -69,15 +70,19 @@ public class Engine {
                     break;
                 case 'W':
                     user.move(world, Direction.UP);
+                    movements.append('W');
                     break;
                 case 'A':
                     user.move(world, Direction.LEFT);
+                    movements.append('A');
                     break;
                 case 'S':
                     user.move(world, Direction.DOWN);
+                    movements.append('S');
                     break;
                 case 'D':
                     user.move(world, Direction.RIGHT);
+                    movements.append('D');
                     break;
                 default:
                     break;
