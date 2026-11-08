@@ -16,19 +16,7 @@ public class Main {
             System.out.println("Can only have two arguments - the flag and input string");
             System.exit(0);
         } else if (args.length == 2 && args[0].equals("-s")) {
-            Engine engine = new Engine();
-            TETile[][] world = engine.interactWithInputString(args[1]);
-            System.out.println(engine.toString());
-            engine.ui.initialize(WIDTH, HEIGHT);
-            engine.ui.renderFrame(world);
-            while (!engine.shouldExit()) {
-                if (StdDraw.hasNextKeyTyped()) {
-                    engine.interactWithKeyboard();
-                }
-
-                engine.ui.renderFrame(world);
-                StdDraw.pause(33);
-            }
+            startGame(args[1]);
         // DO NOT CHANGE THESE LINES YET ;)
         } else if (args.length == 2 && args[0].equals("-p")) { System.out.println("Coming soon."); } 
         // DO NOT CHANGE THESE LINES YET ;)
@@ -37,5 +25,20 @@ public class Main {
             engine.interactWithKeyboard();
         }
         System.exit(0);
+    }
+
+    private static void startGame(String inputString) {
+        Engine engine = new Engine();
+        TETile[][] world = engine.interactWithInputString(inputString);
+        engine.ui.initialize(WIDTH, HEIGHT);
+        engine.ui.renderFrame(world);
+        while (!engine.shouldExit()) {
+            if (StdDraw.hasNextKeyTyped()) {
+                engine.interactWithKeyboard();
+            }
+
+            engine.ui.renderFrame(world);
+            StdDraw.pause(33);
+        }
     }
 }
