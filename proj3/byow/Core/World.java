@@ -1,8 +1,8 @@
 package byow.Core;
 
-import java.util.HashSet;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Random;
-import java.util.Set;
 
 import byow.TileEngine.TETile;
 import byow.TileEngine.Tileset;
@@ -22,8 +22,8 @@ public class World {
     private final int _width;
     private final int _height;
     private final Random _seed;
-    private Set<Room> _rooms;
-    private Set<Hallway> _hallways;
+    private List<Room> _rooms;
+    private List<Hallway> _hallways;
 
     /**
      * The constructor of a new, empty world.
@@ -35,8 +35,8 @@ public class World {
         _width = width;
         _height = height;
         _seed = new Random(seed);
-        _rooms = new HashSet<>();
-        _hallways = new HashSet<>();
+        _rooms = new ArrayList<>();
+        _hallways = new ArrayList<>();
         _tiles = new TETile[_width][_height];
     }
 
@@ -67,12 +67,12 @@ public class World {
     }
 
     /** Returns the reference of rooms in the world. */
-    public Set<Room> rooms() {
+    public List<Room> rooms() {
         return _rooms;
     }
 
     /** Returns the reference of hallways of the world. */
-    public Set<Hallway> hallways() {
+    public List<Hallway> hallways() {
         return _hallways;
     }
 

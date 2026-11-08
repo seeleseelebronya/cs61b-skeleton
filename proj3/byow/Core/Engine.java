@@ -127,7 +127,7 @@ public class Engine {
 
     /** Generate a user in the world. */
     private void genUser(World world) {
-        int[] center = world.rooms().iterator().next().center();
+        int[] center = world.rooms().get(0).center();
         int centerX = center[0];
         int centerY = center[1];
         user = new User(world.tiles(), centerX, centerY);
