@@ -100,7 +100,6 @@ public class Engine {
                     break;
             }
         }
-        System.out.println(worldAndMovements.toString());
         return world;
     }
 
