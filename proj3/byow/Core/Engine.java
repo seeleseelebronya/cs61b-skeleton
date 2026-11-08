@@ -12,6 +12,7 @@ public class Engine {
     public static final int HEIGHT = 30;
 
     private TETile[][] world;
+    private long seed;
     private User user;
 
     /**
@@ -63,7 +64,8 @@ public class Engine {
                     if (inputSource.currentIndex() != 1) {
                         throw new IllegalArgumentException("'N' should be the first char of input string");
                     }
-                    world = genWorldAndUser(getSeed(inputSource));
+                    seed = getSeed(inputSource);
+                    world = genWorldAndUser(seed);
                     break;
                 case 'W':
                     user.move(world, Direction.UP);
